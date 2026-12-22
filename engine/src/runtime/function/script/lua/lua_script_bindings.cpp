@@ -4,7 +4,7 @@
 #include "lua_resource_bindings.h"
 #include "lua_script_object_model.h"
 
-#include "runtime/function/script/api/scene_api.h"
+#include "runtime/function/script/api/script_component_bindings.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/scene.h"
 #include "runtime/function/world/world.h"
@@ -54,7 +54,7 @@ namespace dodoe {
     }
 
     bool IsLuaEntityAlive(const Entity& entity) {
-        return script_api::isAlive(entity);
+        return script_api::IsAlive(entity);
     }
 
 #if defined(DODOE_LUA_ENABLED)
@@ -79,12 +79,14 @@ namespace dodoe {
         return sol::make_object(lua, entity);
     }
 
-    sol::object LuaScriptBindings::getComponent(const Entity& entity, const ComponentType& type) const {
+    sol::object LuaScriptBindings::wrapComponent(const script_api::ComponentBinding& binding) const {
         sol::state_view lua(m_state);
-        if (!IsLuaEntityAlive(entity)) return sol::make_object(lua, sol::lua_nil);
-        const auto getter = m_component_getters.find(type.name);
-        if (getter == m_component_getters.end()) return sol::make_object(lua, sol::lua_nil);
-        return getter->second(entity);
+        if (!binding) return sol::make_object(lua, sol::lua_nil);
+        if (binding.kind == script_api::ComponentKind::Native) {
+            const auto getter = m_component_getters.find(binding.name);
+            if (getter != m_component_getters.end()) return getter->second(binding.entity);
+        }
+        return sol::make_object(lua, script_api::ComponentBinding(binding));
     }
 
 #endif

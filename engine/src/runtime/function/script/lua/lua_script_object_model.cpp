@@ -33,6 +33,30 @@ namespace dodoe {
                 return entity and entity:getName() or ""
             end
 
+            function GameObject:getComponents()
+                local entity = entityStore[self]
+                if entity then return entity:getComponents() end
+                return {}
+            end
+
+            function GameObject:hasComponent(componentType)
+                local entity = entityStore[self]
+                if entity then return entity:hasComponent(componentType) end
+                return false
+            end
+
+            function GameObject:addComponent(componentType)
+                local entity = entityStore[self]
+                if entity then return entity:addComponent(componentType) end
+                return nil
+            end
+
+            function GameObject:removeComponent(componentType)
+                local entity = entityStore[self]
+                if entity then return entity:removeComponent(componentType) end
+                return false
+            end
+
             function GameObject:getComponent(componentType)
                 local entity = entityStore[self]
                 return entity and entity:getComponent(componentType) or nil

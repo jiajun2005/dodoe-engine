@@ -2,7 +2,7 @@
 
 #include "runtime/function/script/python/py_bindings.h"
 
-#include "runtime/function/world/components.h"
+#include "_generated/script/component_access.generated.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/script/python/py_bindings_custom.h"
 
@@ -12,8 +12,8 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<AnimationDriveModeComponent> cls(m, "AnimationDriveModeComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("enabled", &AnimationDriveModeComponent::enabled)
+        .def_property("enabled", &script_fields::AnimationDriveModeComponent_enabled::Get,
+                      &script_fields::AnimationDriveModeComponent_enabled::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -24,10 +24,10 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<AnimatorComponent> cls(m, "AnimatorComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("speed", &AnimatorComponent::speed)
-
-        .def_readwrite("play_on_awake", &AnimatorComponent::play_on_awake)
+        .def_property("speed", &script_fields::AnimatorComponent_speed::Get,
+                      &script_fields::AnimatorComponent_speed::Set)
+        .def_property("playOnAwake", &script_fields::AnimatorComponent_play_on_awake::Get,
+                      &script_fields::AnimatorComponent_play_on_awake::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -38,16 +38,16 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<AudioSourceComponent> cls(m, "AudioSourceComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("volume", &AudioSourceComponent::volume)
-
-        .def_readwrite("pitch", &AudioSourceComponent::pitch)
-
-        .def_readwrite("loop", &AudioSourceComponent::loop)
-
-        .def_readwrite("play_on_awake", &AudioSourceComponent::play_on_awake)
-
-        .def_readwrite("spatial_blend", &AudioSourceComponent::spatial_blend)
+        .def_property("volume", &script_fields::AudioSourceComponent_volume::Get,
+                      &script_fields::AudioSourceComponent_volume::Set)
+        .def_property("pitch", &script_fields::AudioSourceComponent_pitch::Get,
+                      &script_fields::AudioSourceComponent_pitch::Set)
+        .def_property("loop", &script_fields::AudioSourceComponent_loop::Get,
+                      &script_fields::AudioSourceComponent_loop::Set)
+        .def_property("playOnAwake", &script_fields::AudioSourceComponent_play_on_awake::Get,
+                      &script_fields::AudioSourceComponent_play_on_awake::Set)
+        .def_property("spatialBlend", &script_fields::AudioSourceComponent_spatial_blend::Get,
+                      &script_fields::AudioSourceComponent_spatial_blend::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -57,12 +57,12 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<BoneAttachmentComponent> cls(m, "BoneAttachmentComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("bone_name", &BoneAttachmentComponent::bone_name)
-
-        .def_readwrite("local_offset", &BoneAttachmentComponent::local_offset)
-
-        .def_readwrite("follow_rotation", &BoneAttachmentComponent::follow_rotation)
+        .def_property("boneName", &script_fields::BoneAttachmentComponent_bone_name::Get,
+                      &script_fields::BoneAttachmentComponent_bone_name::Set)
+        .def_property("localOffset", &script_fields::BoneAttachmentComponent_local_offset::Get,
+                      &script_fields::BoneAttachmentComponent_local_offset::Set)
+        .def_property("followRotation", &script_fields::BoneAttachmentComponent_follow_rotation::Get,
+                      &script_fields::BoneAttachmentComponent_follow_rotation::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -72,24 +72,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<BoxColliderComponent> cls(m, "BoxColliderComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &BoxColliderComponent::offset)
-
-        .def_readwrite("rotation", &BoxColliderComponent::rotation)
-
-        .def_readwrite("size", &BoxColliderComponent::size)
-
-        .def_readwrite("isSensor", &BoxColliderComponent::is_sensor)
-
-        .def_readwrite("layer", &BoxColliderComponent::layer)
-
-        .def_readwrite("mask", &BoxColliderComponent::mask)
-
-        .def_readwrite("density", &BoxColliderComponent::density)
-
-        .def_readwrite("friction", &BoxColliderComponent::friction)
-
-        .def_readwrite("restitution", &BoxColliderComponent::restitution)
+        .def_property("offset", &script_fields::BoxColliderComponent_offset::Get,
+                      &script_fields::BoxColliderComponent_offset::Set)
+        .def_property("rotation", &script_fields::BoxColliderComponent_rotation::Get,
+                      &script_fields::BoxColliderComponent_rotation::Set)
+        .def_property("size", &script_fields::BoxColliderComponent_size::Get,
+                      &script_fields::BoxColliderComponent_size::Set)
+        .def_property("isSensor", &script_fields::BoxColliderComponent_is_sensor::Get,
+                      &script_fields::BoxColliderComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::BoxColliderComponent_layer::Get,
+                      &script_fields::BoxColliderComponent_layer::Set)
+        .def_property("mask", &script_fields::BoxColliderComponent_mask::Get,
+                      &script_fields::BoxColliderComponent_mask::Set)
+        .def_property("density", &script_fields::BoxColliderComponent_density::Get,
+                      &script_fields::BoxColliderComponent_density::Set)
+        .def_property("friction", &script_fields::BoxColliderComponent_friction::Get,
+                      &script_fields::BoxColliderComponent_friction::Set)
+        .def_property("restitution", &script_fields::BoxColliderComponent_restitution::Get,
+                      &script_fields::BoxColliderComponent_restitution::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -99,18 +99,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<CameraComponent> cls(m, "CameraComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("zoom", &CameraComponent::zoom)
-
-        .def_readwrite("fov", &CameraComponent::fov)
-
-        .def_readwrite("near_plane", &CameraComponent::near_plane)
-
-        .def_readwrite("far_plane", &CameraComponent::far_plane)
-
-        .def_readwrite("aspect_ratio", &CameraComponent::aspect_ratio)
-
-        .def_readwrite("background", &CameraComponent::background)
+        .def_property("zoom", &script_fields::CameraComponent_zoom::Get,
+                      &script_fields::CameraComponent_zoom::Set)
+        .def_property("fov", &script_fields::CameraComponent_fov::Get,
+                      &script_fields::CameraComponent_fov::Set)
+        .def_property("nearPlane", &script_fields::CameraComponent_near_plane::Get,
+                      &script_fields::CameraComponent_near_plane::Set)
+        .def_property("farPlane", &script_fields::CameraComponent_far_plane::Get,
+                      &script_fields::CameraComponent_far_plane::Set)
+        .def_property("aspectRatio", &script_fields::CameraComponent_aspect_ratio::Get,
+                      &script_fields::CameraComponent_aspect_ratio::Set)
+        .def_property("background", &script_fields::CameraComponent_background::Get,
+                      &script_fields::CameraComponent_background::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -120,26 +120,26 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<CapsuleColliderComponent> cls(m, "CapsuleColliderComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &CapsuleColliderComponent::offset)
-
-        .def_readwrite("rotation", &CapsuleColliderComponent::rotation)
-
-        .def_readwrite("radius", &CapsuleColliderComponent::radius)
-
-        .def_readwrite("half_height", &CapsuleColliderComponent::half_height)
-
-        .def_readwrite("isSensor", &CapsuleColliderComponent::is_sensor)
-
-        .def_readwrite("layer", &CapsuleColliderComponent::layer)
-
-        .def_readwrite("mask", &CapsuleColliderComponent::mask)
-
-        .def_readwrite("density", &CapsuleColliderComponent::density)
-
-        .def_readwrite("friction", &CapsuleColliderComponent::friction)
-
-        .def_readwrite("restitution", &CapsuleColliderComponent::restitution)
+        .def_property("offset", &script_fields::CapsuleColliderComponent_offset::Get,
+                      &script_fields::CapsuleColliderComponent_offset::Set)
+        .def_property("rotation", &script_fields::CapsuleColliderComponent_rotation::Get,
+                      &script_fields::CapsuleColliderComponent_rotation::Set)
+        .def_property("radius", &script_fields::CapsuleColliderComponent_radius::Get,
+                      &script_fields::CapsuleColliderComponent_radius::Set)
+        .def_property("halfHeight", &script_fields::CapsuleColliderComponent_half_height::Get,
+                      &script_fields::CapsuleColliderComponent_half_height::Set)
+        .def_property("isSensor", &script_fields::CapsuleColliderComponent_is_sensor::Get,
+                      &script_fields::CapsuleColliderComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::CapsuleColliderComponent_layer::Get,
+                      &script_fields::CapsuleColliderComponent_layer::Set)
+        .def_property("mask", &script_fields::CapsuleColliderComponent_mask::Get,
+                      &script_fields::CapsuleColliderComponent_mask::Set)
+        .def_property("density", &script_fields::CapsuleColliderComponent_density::Get,
+                      &script_fields::CapsuleColliderComponent_density::Set)
+        .def_property("friction", &script_fields::CapsuleColliderComponent_friction::Get,
+                      &script_fields::CapsuleColliderComponent_friction::Set)
+        .def_property("restitution", &script_fields::CapsuleColliderComponent_restitution::Get,
+                      &script_fields::CapsuleColliderComponent_restitution::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -149,14 +149,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<CircleRendererComponent> cls(m, "CircleRendererComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("radius", &CircleRendererComponent::radius)
-
-        .def_readwrite("color", &CircleRendererComponent::color)
-
-        .def_readwrite("segments", &CircleRendererComponent::segments)
-
-        .def_readwrite("thickness", &CircleRendererComponent::thickness)
+        .def_property("radius", &script_fields::CircleRendererComponent_radius::Get,
+                      &script_fields::CircleRendererComponent_radius::Set)
+        .def_property("color", &script_fields::CircleRendererComponent_color::Get,
+                      &script_fields::CircleRendererComponent_color::Set)
+        .def_property("segments", &script_fields::CircleRendererComponent_segments::Get,
+                      &script_fields::CircleRendererComponent_segments::Set)
+        .def_property("thickness", &script_fields::CircleRendererComponent_thickness::Get,
+                      &script_fields::CircleRendererComponent_thickness::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -166,24 +166,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<BoxCollider2DComponent> cls(m, "BoxCollider2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &BoxCollider2DComponent::offset)
-
-        .def_readwrite("size", &BoxCollider2DComponent::size)
-
-        .def_readwrite("isSensor", &BoxCollider2DComponent::is_sensor)
-
-        .def_readwrite("layer", &BoxCollider2DComponent::layer)
-
-        .def_readwrite("mask", &BoxCollider2DComponent::mask)
-
-        .def_readwrite("density", &BoxCollider2DComponent::density)
-
-        .def_readwrite("friction", &BoxCollider2DComponent::friction)
-
-        .def_readwrite("restitution", &BoxCollider2DComponent::restitution)
-
-        .def_readwrite("restitution_threshold", &BoxCollider2DComponent::restitution_threshold)
+        .def_property("offset", &script_fields::BoxCollider2DComponent_offset::Get,
+                      &script_fields::BoxCollider2DComponent_offset::Set)
+        .def_property("size", &script_fields::BoxCollider2DComponent_size::Get,
+                      &script_fields::BoxCollider2DComponent_size::Set)
+        .def_property("isSensor", &script_fields::BoxCollider2DComponent_is_sensor::Get,
+                      &script_fields::BoxCollider2DComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::BoxCollider2DComponent_layer::Get,
+                      &script_fields::BoxCollider2DComponent_layer::Set)
+        .def_property("mask", &script_fields::BoxCollider2DComponent_mask::Get,
+                      &script_fields::BoxCollider2DComponent_mask::Set)
+        .def_property("density", &script_fields::BoxCollider2DComponent_density::Get,
+                      &script_fields::BoxCollider2DComponent_density::Set)
+        .def_property("friction", &script_fields::BoxCollider2DComponent_friction::Get,
+                      &script_fields::BoxCollider2DComponent_friction::Set)
+        .def_property("restitution", &script_fields::BoxCollider2DComponent_restitution::Get,
+                      &script_fields::BoxCollider2DComponent_restitution::Set)
+        .def_property("restitutionThreshold", &script_fields::BoxCollider2DComponent_restitution_threshold::Get,
+                      &script_fields::BoxCollider2DComponent_restitution_threshold::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -193,24 +193,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<CircleCollider2DComponent> cls(m, "CircleCollider2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &CircleCollider2DComponent::offset)
-
-        .def_readwrite("radius", &CircleCollider2DComponent::radius)
-
-        .def_readwrite("isSensor", &CircleCollider2DComponent::is_sensor)
-
-        .def_readwrite("layer", &CircleCollider2DComponent::layer)
-
-        .def_readwrite("mask", &CircleCollider2DComponent::mask)
-
-        .def_readwrite("density", &CircleCollider2DComponent::density)
-
-        .def_readwrite("friction", &CircleCollider2DComponent::friction)
-
-        .def_readwrite("restitution", &CircleCollider2DComponent::restitution)
-
-        .def_readwrite("restitution_threshold", &CircleCollider2DComponent::restitution_threshold)
+        .def_property("offset", &script_fields::CircleCollider2DComponent_offset::Get,
+                      &script_fields::CircleCollider2DComponent_offset::Set)
+        .def_property("radius", &script_fields::CircleCollider2DComponent_radius::Get,
+                      &script_fields::CircleCollider2DComponent_radius::Set)
+        .def_property("isSensor", &script_fields::CircleCollider2DComponent_is_sensor::Get,
+                      &script_fields::CircleCollider2DComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::CircleCollider2DComponent_layer::Get,
+                      &script_fields::CircleCollider2DComponent_layer::Set)
+        .def_property("mask", &script_fields::CircleCollider2DComponent_mask::Get,
+                      &script_fields::CircleCollider2DComponent_mask::Set)
+        .def_property("density", &script_fields::CircleCollider2DComponent_density::Get,
+                      &script_fields::CircleCollider2DComponent_density::Set)
+        .def_property("friction", &script_fields::CircleCollider2DComponent_friction::Get,
+                      &script_fields::CircleCollider2DComponent_friction::Set)
+        .def_property("restitution", &script_fields::CircleCollider2DComponent_restitution::Get,
+                      &script_fields::CircleCollider2DComponent_restitution::Set)
+        .def_property("restitutionThreshold", &script_fields::CircleCollider2DComponent_restitution_threshold::Get,
+                      &script_fields::CircleCollider2DComponent_restitution_threshold::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -220,26 +220,26 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<CapsuleCollider2DComponent> cls(m, "CapsuleCollider2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &CapsuleCollider2DComponent::offset)
-
-        .def_readwrite("size", &CapsuleCollider2DComponent::size)
-
-        .def_readwrite("radius", &CapsuleCollider2DComponent::radius)
-
-        .def_readwrite("isSensor", &CapsuleCollider2DComponent::is_sensor)
-
-        .def_readwrite("layer", &CapsuleCollider2DComponent::layer)
-
-        .def_readwrite("mask", &CapsuleCollider2DComponent::mask)
-
-        .def_readwrite("density", &CapsuleCollider2DComponent::density)
-
-        .def_readwrite("friction", &CapsuleCollider2DComponent::friction)
-
-        .def_readwrite("restitution", &CapsuleCollider2DComponent::restitution)
-
-        .def_readwrite("restitution_threshold", &CapsuleCollider2DComponent::restitution_threshold)
+        .def_property("offset", &script_fields::CapsuleCollider2DComponent_offset::Get,
+                      &script_fields::CapsuleCollider2DComponent_offset::Set)
+        .def_property("size", &script_fields::CapsuleCollider2DComponent_size::Get,
+                      &script_fields::CapsuleCollider2DComponent_size::Set)
+        .def_property("radius", &script_fields::CapsuleCollider2DComponent_radius::Get,
+                      &script_fields::CapsuleCollider2DComponent_radius::Set)
+        .def_property("isSensor", &script_fields::CapsuleCollider2DComponent_is_sensor::Get,
+                      &script_fields::CapsuleCollider2DComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::CapsuleCollider2DComponent_layer::Get,
+                      &script_fields::CapsuleCollider2DComponent_layer::Set)
+        .def_property("mask", &script_fields::CapsuleCollider2DComponent_mask::Get,
+                      &script_fields::CapsuleCollider2DComponent_mask::Set)
+        .def_property("density", &script_fields::CapsuleCollider2DComponent_density::Get,
+                      &script_fields::CapsuleCollider2DComponent_density::Set)
+        .def_property("friction", &script_fields::CapsuleCollider2DComponent_friction::Get,
+                      &script_fields::CapsuleCollider2DComponent_friction::Set)
+        .def_property("restitution", &script_fields::CapsuleCollider2DComponent_restitution::Get,
+                      &script_fields::CapsuleCollider2DComponent_restitution::Set)
+        .def_property("restitutionThreshold", &script_fields::CapsuleCollider2DComponent_restitution_threshold::Get,
+                      &script_fields::CapsuleCollider2DComponent_restitution_threshold::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -249,18 +249,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<EdgeCollider2DComponent> cls(m, "EdgeCollider2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &EdgeCollider2DComponent::offset)
-
-        .def_readwrite("isSensor", &EdgeCollider2DComponent::is_sensor)
-
-        .def_readwrite("layer", &EdgeCollider2DComponent::layer)
-
-        .def_readwrite("mask", &EdgeCollider2DComponent::mask)
-
-        .def_readwrite("friction", &EdgeCollider2DComponent::friction)
-
-        .def_readwrite("restitution", &EdgeCollider2DComponent::restitution)
+        .def_property("offset", &script_fields::EdgeCollider2DComponent_offset::Get,
+                      &script_fields::EdgeCollider2DComponent_offset::Set)
+        .def_property("isSensor", &script_fields::EdgeCollider2DComponent_is_sensor::Get,
+                      &script_fields::EdgeCollider2DComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::EdgeCollider2DComponent_layer::Get,
+                      &script_fields::EdgeCollider2DComponent_layer::Set)
+        .def_property("mask", &script_fields::EdgeCollider2DComponent_mask::Get,
+                      &script_fields::EdgeCollider2DComponent_mask::Set)
+        .def_property("friction", &script_fields::EdgeCollider2DComponent_friction::Get,
+                      &script_fields::EdgeCollider2DComponent_friction::Set)
+        .def_property("restitution", &script_fields::EdgeCollider2DComponent_restitution::Get,
+                      &script_fields::EdgeCollider2DComponent_restitution::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -270,22 +270,22 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<PolygonCollider2DComponent> cls(m, "PolygonCollider2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &PolygonCollider2DComponent::offset)
-
-        .def_readwrite("isSensor", &PolygonCollider2DComponent::is_sensor)
-
-        .def_readwrite("layer", &PolygonCollider2DComponent::layer)
-
-        .def_readwrite("mask", &PolygonCollider2DComponent::mask)
-
-        .def_readwrite("density", &PolygonCollider2DComponent::density)
-
-        .def_readwrite("friction", &PolygonCollider2DComponent::friction)
-
-        .def_readwrite("restitution", &PolygonCollider2DComponent::restitution)
-
-        .def_readwrite("restitution_threshold", &PolygonCollider2DComponent::restitution_threshold)
+        .def_property("offset", &script_fields::PolygonCollider2DComponent_offset::Get,
+                      &script_fields::PolygonCollider2DComponent_offset::Set)
+        .def_property("isSensor", &script_fields::PolygonCollider2DComponent_is_sensor::Get,
+                      &script_fields::PolygonCollider2DComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::PolygonCollider2DComponent_layer::Get,
+                      &script_fields::PolygonCollider2DComponent_layer::Set)
+        .def_property("mask", &script_fields::PolygonCollider2DComponent_mask::Get,
+                      &script_fields::PolygonCollider2DComponent_mask::Set)
+        .def_property("density", &script_fields::PolygonCollider2DComponent_density::Get,
+                      &script_fields::PolygonCollider2DComponent_density::Set)
+        .def_property("friction", &script_fields::PolygonCollider2DComponent_friction::Get,
+                      &script_fields::PolygonCollider2DComponent_friction::Set)
+        .def_property("restitution", &script_fields::PolygonCollider2DComponent_restitution::Get,
+                      &script_fields::PolygonCollider2DComponent_restitution::Set)
+        .def_property("restitutionThreshold", &script_fields::PolygonCollider2DComponent_restitution_threshold::Get,
+                      &script_fields::PolygonCollider2DComponent_restitution_threshold::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -296,18 +296,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<DecalRendererComponent> cls(m, "DecalRendererComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("tint", &DecalRendererComponent::tint)
-
-        .def_readwrite("opacity", &DecalRendererComponent::opacity)
-
-        .def_readwrite("projection_depth", &DecalRendererComponent::projection_depth)
-
-        .def_readwrite("normal_fade", &DecalRendererComponent::normal_fade)
-
-        .def_readwrite("edge_fade", &DecalRendererComponent::edge_fade)
-
-        .def_readwrite("enabled", &DecalRendererComponent::enabled)
+        .def_property("tint", &script_fields::DecalRendererComponent_tint::Get,
+                      &script_fields::DecalRendererComponent_tint::Set)
+        .def_property("opacity", &script_fields::DecalRendererComponent_opacity::Get,
+                      &script_fields::DecalRendererComponent_opacity::Set)
+        .def_property("projectionDepth", &script_fields::DecalRendererComponent_projection_depth::Get,
+                      &script_fields::DecalRendererComponent_projection_depth::Set)
+        .def_property("normalFade", &script_fields::DecalRendererComponent_normal_fade::Get,
+                      &script_fields::DecalRendererComponent_normal_fade::Set)
+        .def_property("edgeFade", &script_fields::DecalRendererComponent_edge_fade::Get,
+                      &script_fields::DecalRendererComponent_edge_fade::Set)
+        .def_property("enabled", &script_fields::DecalRendererComponent_enabled::Get,
+                      &script_fields::DecalRendererComponent_enabled::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -317,18 +317,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<FoliageRendererInstance> cls(m, "FoliageRendererInstance");
     cls.def(py::init<>())
-
-        .def_readwrite("position", &FoliageRendererInstance::position)
-
-        .def_readwrite("rotation", &FoliageRendererInstance::rotation)
-
-        .def_readwrite("scale", &FoliageRendererInstance::scale)
-
-        .def_readwrite("color_tint", &FoliageRendererInstance::color_tint)
-
-        .def_readwrite("wind_phase", &FoliageRendererInstance::wind_phase)
-
-        .def_readwrite("variation", &FoliageRendererInstance::variation)
+        .def_property("position", &script_fields::FoliageRendererInstance_position::Get,
+                      &script_fields::FoliageRendererInstance_position::Set)
+        .def_property("rotation", &script_fields::FoliageRendererInstance_rotation::Get,
+                      &script_fields::FoliageRendererInstance_rotation::Set)
+        .def_property("scale", &script_fields::FoliageRendererInstance_scale::Get,
+                      &script_fields::FoliageRendererInstance_scale::Set)
+        .def_property("colorTint", &script_fields::FoliageRendererInstance_color_tint::Get,
+                      &script_fields::FoliageRendererInstance_color_tint::Set)
+        .def_property("windPhase", &script_fields::FoliageRendererInstance_wind_phase::Get,
+                      &script_fields::FoliageRendererInstance_wind_phase::Set)
+        .def_property("variation", &script_fields::FoliageRendererInstance_variation::Get,
+                      &script_fields::FoliageRendererInstance_variation::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -339,12 +339,12 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<FoliageRendererComponent> cls(m, "FoliageRendererComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("visible", &FoliageRendererComponent::visible)
-
-        .def_readwrite("cast_shadow", &FoliageRendererComponent::cast_shadow)
-
-        .def_readwrite("instance_bounds_extent", &FoliageRendererComponent::instance_bounds_extent)
+        .def_property("visible", &script_fields::FoliageRendererComponent_visible::Get,
+                      &script_fields::FoliageRendererComponent_visible::Set)
+        .def_property("castShadow", &script_fields::FoliageRendererComponent_cast_shadow::Get,
+                      &script_fields::FoliageRendererComponent_cast_shadow::Set)
+        .def_property("instanceBoundsExtent", &script_fields::FoliageRendererComponent_instance_bounds_extent::Get,
+                      &script_fields::FoliageRendererComponent_instance_bounds_extent::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -355,8 +355,8 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<HierarchyComponent> cls(m, "HierarchyComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("child_count", &HierarchyComponent::child_count)
+        .def_property("childCount", &script_fields::HierarchyComponent_child_count::Get,
+                      &script_fields::HierarchyComponent_child_count::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -367,16 +367,16 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<DistanceJoint2DComponent> cls(m, "DistanceJoint2DComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("local_anchor_a", &DistanceJoint2DComponent::local_anchor_a)
-
-        .def_readwrite("local_anchor_b", &DistanceJoint2DComponent::local_anchor_b)
-
-        .def_readwrite("length", &DistanceJoint2DComponent::length)
-
-        .def_readwrite("frequency", &DistanceJoint2DComponent::frequency)
-
-        .def_readwrite("damping_ratio", &DistanceJoint2DComponent::damping_ratio)
+        .def_property("localAnchorA", &script_fields::DistanceJoint2DComponent_local_anchor_a::Get,
+                      &script_fields::DistanceJoint2DComponent_local_anchor_a::Set)
+        .def_property("localAnchorB", &script_fields::DistanceJoint2DComponent_local_anchor_b::Get,
+                      &script_fields::DistanceJoint2DComponent_local_anchor_b::Set)
+        .def_property("length", &script_fields::DistanceJoint2DComponent_length::Get,
+                      &script_fields::DistanceJoint2DComponent_length::Set)
+        .def_property("frequency", &script_fields::DistanceJoint2DComponent_frequency::Get,
+                      &script_fields::DistanceJoint2DComponent_frequency::Set)
+        .def_property("dampingRatio", &script_fields::DistanceJoint2DComponent_damping_ratio::Get,
+                      &script_fields::DistanceJoint2DComponent_damping_ratio::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -387,14 +387,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<FixedJoint2DComponent> cls(m, "FixedJoint2DComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("local_anchor_a", &FixedJoint2DComponent::local_anchor_a)
-
-        .def_readwrite("local_anchor_b", &FixedJoint2DComponent::local_anchor_b)
-
-        .def_readwrite("frequency", &FixedJoint2DComponent::frequency)
-
-        .def_readwrite("damping_ratio", &FixedJoint2DComponent::damping_ratio)
+        .def_property("localAnchorA", &script_fields::FixedJoint2DComponent_local_anchor_a::Get,
+                      &script_fields::FixedJoint2DComponent_local_anchor_a::Set)
+        .def_property("localAnchorB", &script_fields::FixedJoint2DComponent_local_anchor_b::Get,
+                      &script_fields::FixedJoint2DComponent_local_anchor_b::Set)
+        .def_property("frequency", &script_fields::FixedJoint2DComponent_frequency::Get,
+                      &script_fields::FixedJoint2DComponent_frequency::Set)
+        .def_property("dampingRatio", &script_fields::FixedJoint2DComponent_damping_ratio::Get,
+                      &script_fields::FixedJoint2DComponent_damping_ratio::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -405,22 +405,22 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<RevoluteJoint2DComponent> cls(m, "RevoluteJoint2DComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("local_anchor_a", &RevoluteJoint2DComponent::local_anchor_a)
-
-        .def_readwrite("local_anchor_b", &RevoluteJoint2DComponent::local_anchor_b)
-
-        .def_readwrite("enable_limit", &RevoluteJoint2DComponent::enable_limit)
-
-        .def_readwrite("lower_angle", &RevoluteJoint2DComponent::lower_angle)
-
-        .def_readwrite("upper_angle", &RevoluteJoint2DComponent::upper_angle)
-
-        .def_readwrite("enable_motor", &RevoluteJoint2DComponent::enable_motor)
-
-        .def_readwrite("motor_speed", &RevoluteJoint2DComponent::motor_speed)
-
-        .def_readwrite("max_motor_torque", &RevoluteJoint2DComponent::max_motor_torque)
+        .def_property("localAnchorA", &script_fields::RevoluteJoint2DComponent_local_anchor_a::Get,
+                      &script_fields::RevoluteJoint2DComponent_local_anchor_a::Set)
+        .def_property("localAnchorB", &script_fields::RevoluteJoint2DComponent_local_anchor_b::Get,
+                      &script_fields::RevoluteJoint2DComponent_local_anchor_b::Set)
+        .def_property("enableLimit", &script_fields::RevoluteJoint2DComponent_enable_limit::Get,
+                      &script_fields::RevoluteJoint2DComponent_enable_limit::Set)
+        .def_property("lowerAngle", &script_fields::RevoluteJoint2DComponent_lower_angle::Get,
+                      &script_fields::RevoluteJoint2DComponent_lower_angle::Set)
+        .def_property("upperAngle", &script_fields::RevoluteJoint2DComponent_upper_angle::Get,
+                      &script_fields::RevoluteJoint2DComponent_upper_angle::Set)
+        .def_property("enableMotor", &script_fields::RevoluteJoint2DComponent_enable_motor::Get,
+                      &script_fields::RevoluteJoint2DComponent_enable_motor::Set)
+        .def_property("motorSpeed", &script_fields::RevoluteJoint2DComponent_motor_speed::Get,
+                      &script_fields::RevoluteJoint2DComponent_motor_speed::Set)
+        .def_property("maxMotorTorque", &script_fields::RevoluteJoint2DComponent_max_motor_torque::Get,
+                      &script_fields::RevoluteJoint2DComponent_max_motor_torque::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -431,24 +431,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<SliderJoint2DComponent> cls(m, "SliderJoint2DComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("local_anchor_a", &SliderJoint2DComponent::local_anchor_a)
-
-        .def_readwrite("local_anchor_b", &SliderJoint2DComponent::local_anchor_b)
-
-        .def_readwrite("axis", &SliderJoint2DComponent::axis)
-
-        .def_readwrite("enable_limit", &SliderJoint2DComponent::enable_limit)
-
-        .def_readwrite("lower_translation", &SliderJoint2DComponent::lower_translation)
-
-        .def_readwrite("upper_translation", &SliderJoint2DComponent::upper_translation)
-
-        .def_readwrite("enable_motor", &SliderJoint2DComponent::enable_motor)
-
-        .def_readwrite("motor_speed", &SliderJoint2DComponent::motor_speed)
-
-        .def_readwrite("max_motor_force", &SliderJoint2DComponent::max_motor_force)
+        .def_property("localAnchorA", &script_fields::SliderJoint2DComponent_local_anchor_a::Get,
+                      &script_fields::SliderJoint2DComponent_local_anchor_a::Set)
+        .def_property("localAnchorB", &script_fields::SliderJoint2DComponent_local_anchor_b::Get,
+                      &script_fields::SliderJoint2DComponent_local_anchor_b::Set)
+        .def_property("axis", &script_fields::SliderJoint2DComponent_axis::Get,
+                      &script_fields::SliderJoint2DComponent_axis::Set)
+        .def_property("enableLimit", &script_fields::SliderJoint2DComponent_enable_limit::Get,
+                      &script_fields::SliderJoint2DComponent_enable_limit::Set)
+        .def_property("lowerTranslation", &script_fields::SliderJoint2DComponent_lower_translation::Get,
+                      &script_fields::SliderJoint2DComponent_lower_translation::Set)
+        .def_property("upperTranslation", &script_fields::SliderJoint2DComponent_upper_translation::Get,
+                      &script_fields::SliderJoint2DComponent_upper_translation::Set)
+        .def_property("enableMotor", &script_fields::SliderJoint2DComponent_enable_motor::Get,
+                      &script_fields::SliderJoint2DComponent_enable_motor::Set)
+        .def_property("motorSpeed", &script_fields::SliderJoint2DComponent_motor_speed::Get,
+                      &script_fields::SliderJoint2DComponent_motor_speed::Set)
+        .def_property("maxMotorForce", &script_fields::SliderJoint2DComponent_max_motor_force::Get,
+                      &script_fields::SliderJoint2DComponent_max_motor_force::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -459,28 +459,28 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<WheelJoint2DComponent> cls(m, "WheelJoint2DComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("local_anchor_a", &WheelJoint2DComponent::local_anchor_a)
-
-        .def_readwrite("local_anchor_b", &WheelJoint2DComponent::local_anchor_b)
-
-        .def_readwrite("axis", &WheelJoint2DComponent::axis)
-
-        .def_readwrite("frequency", &WheelJoint2DComponent::frequency)
-
-        .def_readwrite("damping_ratio", &WheelJoint2DComponent::damping_ratio)
-
-        .def_readwrite("enable_limit", &WheelJoint2DComponent::enable_limit)
-
-        .def_readwrite("lower_translation", &WheelJoint2DComponent::lower_translation)
-
-        .def_readwrite("upper_translation", &WheelJoint2DComponent::upper_translation)
-
-        .def_readwrite("enable_motor", &WheelJoint2DComponent::enable_motor)
-
-        .def_readwrite("motor_speed", &WheelJoint2DComponent::motor_speed)
-
-        .def_readwrite("max_motor_torque", &WheelJoint2DComponent::max_motor_torque)
+        .def_property("localAnchorA", &script_fields::WheelJoint2DComponent_local_anchor_a::Get,
+                      &script_fields::WheelJoint2DComponent_local_anchor_a::Set)
+        .def_property("localAnchorB", &script_fields::WheelJoint2DComponent_local_anchor_b::Get,
+                      &script_fields::WheelJoint2DComponent_local_anchor_b::Set)
+        .def_property("axis", &script_fields::WheelJoint2DComponent_axis::Get,
+                      &script_fields::WheelJoint2DComponent_axis::Set)
+        .def_property("frequency", &script_fields::WheelJoint2DComponent_frequency::Get,
+                      &script_fields::WheelJoint2DComponent_frequency::Set)
+        .def_property("dampingRatio", &script_fields::WheelJoint2DComponent_damping_ratio::Get,
+                      &script_fields::WheelJoint2DComponent_damping_ratio::Set)
+        .def_property("enableLimit", &script_fields::WheelJoint2DComponent_enable_limit::Get,
+                      &script_fields::WheelJoint2DComponent_enable_limit::Set)
+        .def_property("lowerTranslation", &script_fields::WheelJoint2DComponent_lower_translation::Get,
+                      &script_fields::WheelJoint2DComponent_lower_translation::Set)
+        .def_property("upperTranslation", &script_fields::WheelJoint2DComponent_upper_translation::Get,
+                      &script_fields::WheelJoint2DComponent_upper_translation::Set)
+        .def_property("enableMotor", &script_fields::WheelJoint2DComponent_enable_motor::Get,
+                      &script_fields::WheelJoint2DComponent_enable_motor::Set)
+        .def_property("motorSpeed", &script_fields::WheelJoint2DComponent_motor_speed::Get,
+                      &script_fields::WheelJoint2DComponent_motor_speed::Set)
+        .def_property("maxMotorTorque", &script_fields::WheelJoint2DComponent_max_motor_torque::Get,
+                      &script_fields::WheelJoint2DComponent_max_motor_torque::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -490,10 +490,10 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<DirectionalLightComponent> cls(m, "DirectionalLightComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("color", &DirectionalLightComponent::color)
-
-        .def_readwrite("intensity", &DirectionalLightComponent::intensity)
+        .def_property("color", &script_fields::DirectionalLightComponent_color::Get,
+                      &script_fields::DirectionalLightComponent_color::Set)
+        .def_property("intensity", &script_fields::DirectionalLightComponent_intensity::Get,
+                      &script_fields::DirectionalLightComponent_intensity::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -503,14 +503,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<PointLightComponent> cls(m, "PointLightComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("color", &PointLightComponent::color)
-
-        .def_readwrite("intensity", &PointLightComponent::intensity)
-
-        .def_readwrite("radius", &PointLightComponent::radius)
-
-        .def_readwrite("range", &PointLightComponent::range)
+        .def_property("color", &script_fields::PointLightComponent_color::Get,
+                      &script_fields::PointLightComponent_color::Set)
+        .def_property("intensity", &script_fields::PointLightComponent_intensity::Get,
+                      &script_fields::PointLightComponent_intensity::Set)
+        .def_property("radius", &script_fields::PointLightComponent_radius::Get,
+                      &script_fields::PointLightComponent_radius::Set)
+        .def_property("range", &script_fields::PointLightComponent_range::Get,
+                      &script_fields::PointLightComponent_range::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -520,18 +520,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<SpotLightComponent> cls(m, "SpotLightComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("color", &SpotLightComponent::color)
-
-        .def_readwrite("intensity", &SpotLightComponent::intensity)
-
-        .def_readwrite("radius", &SpotLightComponent::radius)
-
-        .def_readwrite("range", &SpotLightComponent::range)
-
-        .def_readwrite("inner_angle", &SpotLightComponent::inner_angle)
-
-        .def_readwrite("outer_angle", &SpotLightComponent::outer_angle)
+        .def_property("color", &script_fields::SpotLightComponent_color::Get,
+                      &script_fields::SpotLightComponent_color::Set)
+        .def_property("intensity", &script_fields::SpotLightComponent_intensity::Get,
+                      &script_fields::SpotLightComponent_intensity::Set)
+        .def_property("radius", &script_fields::SpotLightComponent_radius::Get,
+                      &script_fields::SpotLightComponent_radius::Set)
+        .def_property("range", &script_fields::SpotLightComponent_range::Get,
+                      &script_fields::SpotLightComponent_range::Set)
+        .def_property("innerAngle", &script_fields::SpotLightComponent_inner_angle::Get,
+                      &script_fields::SpotLightComponent_inner_angle::Set)
+        .def_property("outerAngle", &script_fields::SpotLightComponent_outer_angle::Get,
+                      &script_fields::SpotLightComponent_outer_angle::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -541,14 +541,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<LineRendererComponent> cls(m, "LineRendererComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("direction", &LineRendererComponent::direction)
-
-        .def_readwrite("length", &LineRendererComponent::length)
-
-        .def_readwrite("thickness", &LineRendererComponent::thickness)
-
-        .def_readwrite("color", &LineRendererComponent::color)
+        .def_property("direction", &script_fields::LineRendererComponent_direction::Get,
+                      &script_fields::LineRendererComponent_direction::Set)
+        .def_property("length", &script_fields::LineRendererComponent_length::Get,
+                      &script_fields::LineRendererComponent_length::Set)
+        .def_property("thickness", &script_fields::LineRendererComponent_thickness::Get,
+                      &script_fields::LineRendererComponent_thickness::Set)
+        .def_property("color", &script_fields::LineRendererComponent_color::Get,
+                      &script_fields::LineRendererComponent_color::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -556,15 +556,28 @@ void RegisterGeneratedComponents(py::module_& m) {
     RegisterComponentType<LineRendererComponent>("LineRendererComponent");
     }
     {
+    py::class_<LuaScriptComponent> cls(m, "LuaScriptComponent");
+    cls.def(py::init<>())
+        .def_property("scriptPath", &script_fields::LuaScriptComponent_script_path::Get,
+                      &script_fields::LuaScriptComponent_script_path::Set)
+        .def_property("enabled", &script_fields::LuaScriptComponent_enabled::Get,
+                      &script_fields::LuaScriptComponent_enabled::Set)
+        ;
+
+    CustomizeComponentBinding(cls);
+
+    RegisterComponentType<LuaScriptComponent>("LuaScriptComponent");
+    }
+    {
     py::class_<MeshRendererComponent> cls(m, "MeshRendererComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("section_index", &MeshRendererComponent::section_index)
-
-        .def_readwrite("visible", &MeshRendererComponent::visible)
-
-        .def_readwrite("cast_shadow", &MeshRendererComponent::cast_shadow)
+        .def_property("sectionIndex", &script_fields::MeshRendererComponent_section_index::Get,
+                      &script_fields::MeshRendererComponent_section_index::Set)
+        .def_property("visible", &script_fields::MeshRendererComponent_visible::Get,
+                      &script_fields::MeshRendererComponent_visible::Set)
+        .def_property("castShadow", &script_fields::MeshRendererComponent_cast_shadow::Get,
+                      &script_fields::MeshRendererComponent_cast_shadow::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -575,14 +588,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<PrefabInstanceComponent> cls(m, "PrefabInstanceComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("position", &PrefabInstanceComponent::position)
-
-        .def_readwrite("rotation", &PrefabInstanceComponent::rotation)
-
-        .def_readwrite("scale", &PrefabInstanceComponent::scale)
-
-        .def_readwrite("overrides", &PrefabInstanceComponent::overrides)
+        .def_property("position", &script_fields::PrefabInstanceComponent_position::Get,
+                      &script_fields::PrefabInstanceComponent_position::Set)
+        .def_property("rotation", &script_fields::PrefabInstanceComponent_rotation::Get,
+                      &script_fields::PrefabInstanceComponent_rotation::Set)
+        .def_property("scale", &script_fields::PrefabInstanceComponent_scale::Get,
+                      &script_fields::PrefabInstanceComponent_scale::Set)
+        .def_property("overrides", &script_fields::PrefabInstanceComponent_overrides::Get,
+                      &script_fields::PrefabInstanceComponent_overrides::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -590,14 +603,27 @@ void RegisterGeneratedComponents(py::module_& m) {
     RegisterComponentType<PrefabInstanceComponent>("PrefabInstanceComponent");
     }
     {
+    py::class_<PythonScriptComponent> cls(m, "PythonScriptComponent");
+    cls.def(py::init<>())
+        .def_property("scriptPath", &script_fields::PythonScriptComponent_script_path::Get,
+                      &script_fields::PythonScriptComponent_script_path::Set)
+        .def_property("enabled", &script_fields::PythonScriptComponent_enabled::Get,
+                      &script_fields::PythonScriptComponent_enabled::Set)
+        ;
+
+    CustomizeComponentBinding(cls);
+
+    RegisterComponentType<PythonScriptComponent>("PythonScriptComponent");
+    }
+    {
     py::class_<RectRendererComponent> cls(m, "RectRendererComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("size", &RectRendererComponent::size)
-
-        .def_readwrite("color", &RectRendererComponent::color)
-
-        .def_readwrite("thickness", &RectRendererComponent::thickness)
+        .def_property("size", &script_fields::RectRendererComponent_size::Get,
+                      &script_fields::RectRendererComponent_size::Set)
+        .def_property("color", &script_fields::RectRendererComponent_color::Get,
+                      &script_fields::RectRendererComponent_color::Set)
+        .def_property("thickness", &script_fields::RectRendererComponent_thickness::Get,
+                      &script_fields::RectRendererComponent_thickness::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -607,14 +633,14 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<Rigidbody2DComponent> cls(m, "Rigidbody2DComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("gravity_scale", &Rigidbody2DComponent::gravity_scale)
-
-        .def_readwrite("linear_drag", &Rigidbody2DComponent::linear_drag)
-
-        .def_readwrite("angular_drag", &Rigidbody2DComponent::angular_drag)
-
-        .def_readwrite("fixed_rotation", &Rigidbody2DComponent::fixed_rotation)
+        .def_property("gravityScale", &script_fields::Rigidbody2DComponent_gravity_scale::Get,
+                      &script_fields::Rigidbody2DComponent_gravity_scale::Set)
+        .def_property("linearDrag", &script_fields::Rigidbody2DComponent_linear_drag::Get,
+                      &script_fields::Rigidbody2DComponent_linear_drag::Set)
+        .def_property("angularDrag", &script_fields::Rigidbody2DComponent_angular_drag::Get,
+                      &script_fields::Rigidbody2DComponent_angular_drag::Set)
+        .def_property("fixedRotation", &script_fields::Rigidbody2DComponent_fixed_rotation::Get,
+                      &script_fields::Rigidbody2DComponent_fixed_rotation::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -624,20 +650,20 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<RigidbodyComponent> cls(m, "RigidbodyComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("gravity_scale", &RigidbodyComponent::gravity_scale)
-
-        .def_readwrite("linear_damping", &RigidbodyComponent::linear_damping)
-
-        .def_readwrite("angular_damping", &RigidbodyComponent::angular_damping)
-
-        .def_readwrite("mass_override", &RigidbodyComponent::mass_override)
-
-        .def_readwrite("lock_rotation", &RigidbodyComponent::lock_rotation)
-
-        .def_readwrite("is_bullet", &RigidbodyComponent::is_bullet)
-
-        .def_readwrite("enabled", &RigidbodyComponent::enabled)
+        .def_property("gravityScale", &script_fields::RigidbodyComponent_gravity_scale::Get,
+                      &script_fields::RigidbodyComponent_gravity_scale::Set)
+        .def_property("linearDamping", &script_fields::RigidbodyComponent_linear_damping::Get,
+                      &script_fields::RigidbodyComponent_linear_damping::Set)
+        .def_property("angularDamping", &script_fields::RigidbodyComponent_angular_damping::Get,
+                      &script_fields::RigidbodyComponent_angular_damping::Set)
+        .def_property("massOverride", &script_fields::RigidbodyComponent_mass_override::Get,
+                      &script_fields::RigidbodyComponent_mass_override::Set)
+        .def_property("lockRotation", &script_fields::RigidbodyComponent_lock_rotation::Get,
+                      &script_fields::RigidbodyComponent_lock_rotation::Set)
+        .def_property("isBullet", &script_fields::RigidbodyComponent_is_bullet::Get,
+                      &script_fields::RigidbodyComponent_is_bullet::Set)
+        .def_property("enabled", &script_fields::RigidbodyComponent_enabled::Get,
+                      &script_fields::RigidbodyComponent_enabled::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -648,8 +674,8 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<SkyLightComponent> cls(m, "SkyLightComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("intensity", &SkyLightComponent::intensity)
+        .def_property("intensity", &script_fields::SkyLightComponent_intensity::Get,
+                      &script_fields::SkyLightComponent_intensity::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -659,24 +685,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<SphereColliderComponent> cls(m, "SphereColliderComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("offset", &SphereColliderComponent::offset)
-
-        .def_readwrite("rotation", &SphereColliderComponent::rotation)
-
-        .def_readwrite("radius", &SphereColliderComponent::radius)
-
-        .def_readwrite("isSensor", &SphereColliderComponent::is_sensor)
-
-        .def_readwrite("layer", &SphereColliderComponent::layer)
-
-        .def_readwrite("mask", &SphereColliderComponent::mask)
-
-        .def_readwrite("density", &SphereColliderComponent::density)
-
-        .def_readwrite("friction", &SphereColliderComponent::friction)
-
-        .def_readwrite("restitution", &SphereColliderComponent::restitution)
+        .def_property("offset", &script_fields::SphereColliderComponent_offset::Get,
+                      &script_fields::SphereColliderComponent_offset::Set)
+        .def_property("rotation", &script_fields::SphereColliderComponent_rotation::Get,
+                      &script_fields::SphereColliderComponent_rotation::Set)
+        .def_property("radius", &script_fields::SphereColliderComponent_radius::Get,
+                      &script_fields::SphereColliderComponent_radius::Set)
+        .def_property("isSensor", &script_fields::SphereColliderComponent_is_sensor::Get,
+                      &script_fields::SphereColliderComponent_is_sensor::Set)
+        .def_property("layer", &script_fields::SphereColliderComponent_layer::Get,
+                      &script_fields::SphereColliderComponent_layer::Set)
+        .def_property("mask", &script_fields::SphereColliderComponent_mask::Get,
+                      &script_fields::SphereColliderComponent_mask::Set)
+        .def_property("density", &script_fields::SphereColliderComponent_density::Get,
+                      &script_fields::SphereColliderComponent_density::Set)
+        .def_property("friction", &script_fields::SphereColliderComponent_friction::Get,
+                      &script_fields::SphereColliderComponent_friction::Set)
+        .def_property("restitution", &script_fields::SphereColliderComponent_restitution::Get,
+                      &script_fields::SphereColliderComponent_restitution::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -687,18 +713,18 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<SpriteRendererComponent> cls(m, "SpriteRendererComponent");
     cls.def(py::init<>())
 
-
-        .def_readwrite("flip", &SpriteRendererComponent::flip)
-
-        .def_readwrite("pivot", &SpriteRendererComponent::pivot)
-
-        .def_readwrite("depth", &SpriteRendererComponent::depth)
-
-        .def_readwrite("color", &SpriteRendererComponent::color)
-
-        .def_readwrite("sorting_layer", &SpriteRendererComponent::sorting_layer)
-
-        .def_readwrite("order_in_layer", &SpriteRendererComponent::order_in_layer)
+        .def_property("flip", &script_fields::SpriteRendererComponent_flip::Get,
+                      &script_fields::SpriteRendererComponent_flip::Set)
+        .def_property("pivot", &script_fields::SpriteRendererComponent_pivot::Get,
+                      &script_fields::SpriteRendererComponent_pivot::Set)
+        .def_property("depth", &script_fields::SpriteRendererComponent_depth::Get,
+                      &script_fields::SpriteRendererComponent_depth::Set)
+        .def_property("color", &script_fields::SpriteRendererComponent_color::Get,
+                      &script_fields::SpriteRendererComponent_color::Set)
+        .def_property("sortingLayer", &script_fields::SpriteRendererComponent_sorting_layer::Get,
+                      &script_fields::SpriteRendererComponent_sorting_layer::Set)
+        .def_property("orderInLayer", &script_fields::SpriteRendererComponent_order_in_layer::Get,
+                      &script_fields::SpriteRendererComponent_order_in_layer::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -708,8 +734,8 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<TagComponent> cls(m, "TagComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("tag", &TagComponent::tag)
+        .def_property("tag", &script_fields::TagComponent_tag::Get,
+                      &script_fields::TagComponent_tag::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -719,24 +745,24 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<TileLayerComponent> cls(m, "TileLayerComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("layer_name", &TileLayerComponent::layer_name)
-
-        .def_readwrite("layer_width", &TileLayerComponent::layer_width)
-
-        .def_readwrite("layer_height", &TileLayerComponent::layer_height)
-
-        .def_readwrite("visible", &TileLayerComponent::visible)
-
-        .def_readwrite("opacity", &TileLayerComponent::opacity)
-
-        .def_readwrite("offset_x", &TileLayerComponent::offset_x)
-
-        .def_readwrite("offset_y", &TileLayerComponent::offset_y)
-
-        .def_readwrite("sorting_layer", &TileLayerComponent::sorting_layer)
-
-        .def_readwrite("order_in_layer", &TileLayerComponent::order_in_layer)
+        .def_property("layerName", &script_fields::TileLayerComponent_layer_name::Get,
+                      &script_fields::TileLayerComponent_layer_name::Set)
+        .def_property("layerWidth", &script_fields::TileLayerComponent_layer_width::Get,
+                      &script_fields::TileLayerComponent_layer_width::Set)
+        .def_property("layerHeight", &script_fields::TileLayerComponent_layer_height::Get,
+                      &script_fields::TileLayerComponent_layer_height::Set)
+        .def_property("visible", &script_fields::TileLayerComponent_visible::Get,
+                      &script_fields::TileLayerComponent_visible::Set)
+        .def_property("opacity", &script_fields::TileLayerComponent_opacity::Get,
+                      &script_fields::TileLayerComponent_opacity::Set)
+        .def_property("offsetX", &script_fields::TileLayerComponent_offset_x::Get,
+                      &script_fields::TileLayerComponent_offset_x::Set)
+        .def_property("offsetY", &script_fields::TileLayerComponent_offset_y::Get,
+                      &script_fields::TileLayerComponent_offset_y::Set)
+        .def_property("sortingLayer", &script_fields::TileLayerComponent_sorting_layer::Get,
+                      &script_fields::TileLayerComponent_sorting_layer::Set)
+        .def_property("orderInLayer", &script_fields::TileLayerComponent_order_in_layer::Get,
+                      &script_fields::TileLayerComponent_order_in_layer::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -746,16 +772,16 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<TilemapComponent> cls(m, "TilemapComponent");
     cls.def(py::init<>())
-
-        .def_readwrite("map_width", &TilemapComponent::map_width)
-
-        .def_readwrite("map_height", &TilemapComponent::map_height)
-
-        .def_readwrite("tile_width", &TilemapComponent::tile_width)
-
-        .def_readwrite("tile_height", &TilemapComponent::tile_height)
-
-        .def_readwrite("pixels_per_unit", &TilemapComponent::pixels_per_unit)
+        .def_property("mapWidth", &script_fields::TilemapComponent_map_width::Get,
+                      &script_fields::TilemapComponent_map_width::Set)
+        .def_property("mapHeight", &script_fields::TilemapComponent_map_height::Get,
+                      &script_fields::TilemapComponent_map_height::Set)
+        .def_property("tileWidth", &script_fields::TilemapComponent_tile_width::Get,
+                      &script_fields::TilemapComponent_tile_width::Set)
+        .def_property("tileHeight", &script_fields::TilemapComponent_tile_height::Get,
+                      &script_fields::TilemapComponent_tile_height::Set)
+        .def_property("pixelsPerUnit", &script_fields::TilemapComponent_pixels_per_unit::Get,
+                      &script_fields::TilemapComponent_pixels_per_unit::Set)
         ;
 
     CustomizeComponentBinding(cls);
@@ -765,12 +791,12 @@ void RegisterGeneratedComponents(py::module_& m) {
     {
     py::class_<TransformComponent> cls(m, "TransformComponent");
     cls.def(py::init<>())
-        .def_property("position", &TransformComponent::getPosition, &TransformComponent::setPosition)
-
-        .def_property("rotation", &TransformComponent::getRotation, &TransformComponent::setRotation)
-
-        .def_property("scale", &TransformComponent::getScale, &TransformComponent::setScale)
-
+        .def_property("position", &script_fields::TransformComponent_position::Get,
+                      &script_fields::TransformComponent_position::Set)
+        .def_property("rotation", &script_fields::TransformComponent_rotation::Get,
+                      &script_fields::TransformComponent_rotation::Set)
+        .def_property("scale", &script_fields::TransformComponent_scale::Get,
+                      &script_fields::TransformComponent_scale::Set)
         ;
 
     CustomizeComponentBinding(cls);

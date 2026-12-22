@@ -1,5 +1,8 @@
 # C# 脚本编写参考
 
+参见[共享组件绑定后端](binding-backend.md)，了解原生与托管组件查询、Lua 和 Python 脚本组件代理及测试。
+
+
 ## 总览
 
 引擎的托管脚本运行在 `GreenCake` 命名空间下。C# 脚本编译为程序集，由 `ScriptRuntime` 加载；C# 通过 native calls（`NativeCalls`）与 C++ 运行时通信。脚本可以操作场景对象（GameObject/Entity）、组件、系统、行为、资源、输入、时间、UI，并注册编辑器工具入口。

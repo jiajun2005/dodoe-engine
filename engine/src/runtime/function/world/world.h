@@ -104,6 +104,7 @@ namespace dodoe {
 
         void setActiveScene(Scene* scene) { m_current_scene = scene; }
         [[nodiscard]] Scene* getActiveScene();
+        [[nodiscard]] const DynamicArray<Scene*>& getActiveScenes() const { return m_active_scenes; }
 
         void registerRuntimeSystem(Ref<System> system);
         void registerSimulationSystem(Ref<System> system);

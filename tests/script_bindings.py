@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# // do@Redlive
 """Run with python tests/script_bindings.py <MetaParser executable> [C++ compiler]."""
 from pathlib import Path
 import os
@@ -43,10 +45,10 @@ template<class F> bool TryBufferComponentWrite(F) { return false; }
 }
 int main() {
     using namespace dodoe;
-    script_fields::Probe_hit_count::set(probe, 5);
+    script_fields::Probe_hit_count::Set(probe, 5);
     assert(native_Probe_hit_count_get(1) == 5);
     native_Probe_position_set(1, 2, 3, 4);
-    assert(probe.writes == 1 && script_fields::Probe_position::get(probe).z == 4);
+    assert(probe.writes == 1 && script_fields::Probe_position::Get(probe).z == 4);
     float x, z;
     native_Probe_position_get(1, &x, nullptr, &z);
     assert(x == 2 && z == 4);
@@ -70,7 +72,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for lang in ("lua", "py"):
         adapter = (generated / f"{lang}_bindings_components.generated.cpp").read_text()
         for field in ("hit_count", "position"):
-            for op in ("get", "set"):
+            for op in ("Get", "Set"):
                 assert f"script_fields::Probe_{field}::{op}" in adapter, adapter[-1100:]
         assert ('"hitCount"' if lang == "py" else '"hit_count"') in adapter, adapter[-1100:]
     names = ["native_Probe_" + f + "_" + op for f in ("hit_count", "position") for op in ("get", "set")]
@@ -81,6 +83,19 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = root / "check.exe"
     subprocess.run([CXX, "-std=c++20", "-I.", "check.cpp", "-o", exe], cwd=src, check=True)
     subprocess.run([exe], check=True)
+
+    # Substitute only the dependencies of the real lookup implementation.
+    stubs = root / "stubs"
+    for include in ("core/meta/component_db.h", "core/utils/json.h", "function/script/script_system.h",
+                    "function/script/script_runtime.h", "function/script/api/script_scene_bindings.h"):
+        stub = stubs / "runtime" / include
+        stub.parent.mkdir(parents=True, exist_ok=True)
+        stub.touch()
+    lookup = Path(__file__).resolve().with_name("script_component_lookup_tests.cpp")
+    api = ENGINE / "src/runtime/function/script/api"
+    subprocess.run([CXX, "-std=c++20", "-I", stubs, "-I", api, lookup, "-o", exe], cwd=root, check=True)
+    subprocess.run([exe], check=True)
+    print("Native-first component lookup tests passed")
 
     # Regenerate from production components without touching the working tree.
     source = ENGINE / "src"
@@ -105,3 +120,22 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "component.setTag(value);" in access
     assert "component.setPosition(value);" in access
     print(f"{access.count('struct ')} shared accessors")
+    # Public ABI symbols keep the native_* spelling. Static field accessors use Get/Set.
+    for output in generated.iterdir():
+        if output.is_file():
+            assert output.read_bytes().replace(b"\r\n", b"\n") == (
+                source / "_generated/script" / output.name).read_bytes().replace(b"\r\n", b"\n"), output.name
+    for lang in ("Lua", "Python"):
+        for field in ("script_path", "enabled"):
+            assert f"struct {lang}ScriptComponent_{field}" in access
+    if shutil.which("dotnet"):
+        project = src / "scriptcore"
+        shutil.copytree(source / "scriptcore/Source", project / "Source")
+        shutil.copy(Path(__file__).with_name("ScriptComponentQueryTests.cs"), project)
+        config = (source / "scriptcore/GreenCake.csproj").read_text()
+        (project / "QueryTests.csproj").write_text(config.replace(
+            "<PropertyGroup>", "<PropertyGroup><OutputType>Exe</OutputType>", 1))
+        subprocess.run(["dotnet", "run", "--project", project / "QueryTests.csproj"],
+                       cwd=project, check=True)
+    else:
+        print("Skipping C# query tests (dotnet unavailable)")

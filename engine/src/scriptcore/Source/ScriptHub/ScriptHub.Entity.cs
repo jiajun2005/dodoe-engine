@@ -37,7 +37,8 @@ public static partial class ScriptHub
                 return type;
         }
 
-        var shortName = fullName.Contains('.') ? fullName.Split('.').Last() : fullName;
+        if (fullName.Contains('.')) return null;
+        var shortName = fullName;
         foreach (var asm in asms)
         {
             var type = EnumerateTypes(asm)
@@ -45,6 +46,55 @@ public static partial class ScriptHub
             if (type is not null) return type;
         }
         return null;
+    }
+
+    // A script patch is strict, unlike deserializing an older scene with removed fields.
+    private static unsafe int AccessManagedFields(void** args, void** result, bool patch)
+    {
+        try
+        {
+            ulong entityId = *(ulong*)args[0];
+            string? name = Marshal.PtrToStringUTF8((IntPtr)args[1]);
+            var type = ManagedComponentStore.GetComponentTypes(entityId)
+                .FirstOrDefault(t => (t.FullName ?? t.Name) == name && !typeof(NativeComponent).IsAssignableFrom(t));
+            if (type is null || !ManagedComponentStore.TryGetComponent(entityId, type, out var instance)) return 0;
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+            if (!patch)
+            {
+                var values = type.GetFields(flags).ToDictionary(f => f.Name, f => f.GetValue(instance));
+                var json = JsonSerializer.Serialize(values, FieldSerializerOptions);
+                *result = (void*)Marshal.StringToCoTaskMemUTF8(json);
+                return 1;
+            }
+            using var doc = JsonDocument.Parse(Marshal.PtrToStringUTF8((IntPtr)args[2])!);
+            var writes = new List<(FieldInfo Field, object? Value)>();
+            foreach (var item in doc.RootElement.EnumerateObject())
+            {
+                var field = type.GetField(item.Name, flags);
+                if (field is null || field.IsInitOnly) return 0;
+                var value = item.Value.Deserialize(field.FieldType, FieldSerializerOptions);
+                writes.Add((field, value));
+            }
+            foreach (var (field, value) in writes) field.SetValue(instance, value);
+            return 1;
+        }
+        catch { return 0; }
+    }
+
+    // Query the managed store directly. Calling NativeCalls here would re-enter native lookup.
+    private static unsafe int GetManagedComponentNames(void** args, void** result)
+    {
+        try
+        {
+            if (World.Current is null) return 0;
+            var names = World.Current.GetManagedComponentTypes(*(ulong*)args[0])
+                .Where(t => !typeof(NativeComponent).IsAssignableFrom(t))
+                .Select(t => t.FullName ?? t.Name).ToArray();
+            if (names.Length == 0) return 0;
+            *result = (void*)Marshal.StringToCoTaskMemUTF8(JsonSerializer.Serialize(names));
+            return names.Length;
+        }
+        catch { return 0; }
     }
 
     private static unsafe int GetEntityComponents(void** args, void** result)
@@ -70,9 +120,9 @@ public static partial class ScriptHub
         var handles = new List<long>();
         foreach (var type in World.Current.GetManagedComponentTypes(entityId))
         {
-            if (NativeCalls.Native_ComponentExists(entityId, type))
+            if (typeof(NativeComponent).IsAssignableFrom(type))
                 continue;
-            if (!World.Current.TryGetComponent(entityId, type, out var comp))
+            if (!ManagedComponentStore.TryGetComponent(entityId, type, out var comp))
                 continue;
 
             var handle = NextHandle++;
@@ -95,8 +145,8 @@ public static partial class ScriptHub
         var components = new Dictionary<string, Dictionary<string, object?>>();
         foreach (var type in World.Current.GetManagedComponentTypes(entityId))
         {
-            if (NativeCalls.Native_ComponentExists(entityId, type)) continue;
-            if (!World.Current.TryGetComponent(entityId, type, out var component)) continue;
+            if (typeof(NativeComponent).IsAssignableFrom(type)) continue;
+            if (!ManagedComponentStore.TryGetComponent(entityId, type, out var component)) continue;
 
             var fields = new Dictionary<string, object?>();
             foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
@@ -119,7 +169,7 @@ public static partial class ScriptHub
         if (World.Current is null || string.IsNullOrWhiteSpace(fieldsJson)) return 0;
 
         var type = FindComponentType(fullName);
-        if (type is null || !World.Current.TryGetComponent(entityId, type, out var component)) return 0;
+        if (type is null || !ManagedComponentStore.TryGetComponent(entityId, type, out var component)) return 0;
 
         try
         {

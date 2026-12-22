@@ -4,7 +4,7 @@
 
 #include "py_bindings.h"
 
-#include "runtime/function/script/api/scene_api.h"
+#include "runtime/function/script/api/script_component_bindings.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/world/entity_requests.h"
@@ -16,16 +16,23 @@
 
 namespace dodoe::py_bindings {
 
-    static std::unordered_map<String, ComponentRegistry> s_component_registry{};
+    static std::unordered_map<String, ComponentWrapper> s_component_wrappers;
 
-    const ComponentRegistry* FindComponentRegistry(const String& type_name) {
-        const auto it = s_component_registry.find(type_name);
-        if (it == s_component_registry.end()) { return nullptr; }
-        return &it->second;
+    void RegisterComponentWrapper(const String& name, ComponentWrapper wrap) {
+        s_component_wrappers.insert_or_assign(name, wrap);
     }
 
-    void RegisterComponentRegistry(const String& type_name, ComponentRegistry registry) {
-        s_component_registry[type_name] = std::move(registry);
+    static py::object WrapComponent(script_api::ComponentBinding binding) {
+        if (!binding) return py::none();
+        if (binding.kind == script_api::ComponentKind::Native) {
+            auto it = s_component_wrappers.find(binding.name);
+            if (it != s_component_wrappers.end()) return it->second(binding.entity);
+        }
+        return py::cast(std::move(binding));
+    }
+
+    static String ComponentName(const py::object& type) {
+        return py::isinstance<ComponentType>(type) ? type.cast<ComponentType>().name : type.cast<String>();
     }
 
     static void SetEntityParent(Entity child, Entity parent) {
@@ -81,17 +88,14 @@ namespace dodoe::py_bindings {
     static void BindEntity(py::module_& m) {
         py::class_<Entity>(m, "Entity")
             .def(py::init<>())
-            .def("isValid", &Entity::valid)
-            .def("getName", [](const Entity& self) -> String { return self.valid() ? self.name() : String{}; })
-            .def("getId", [](const Entity& self) { return static_cast<UInt64>(self.uuid()); })
-            .def_property_readonly("valid", &Entity::valid)
-            .def_property_readonly("id", [](Entity& self) { return static_cast<UInt64>(self.uuid()); })
-            .def_property_readonly("uuid", [](Entity& self) { return static_cast<UInt64>(self.uuid()); })
-            .def_property("name",
-                [](Entity& self) -> String { return self.valid() ? self.name() : String{}; },
-                [](Entity& self, const String& value) {
-                    if (self.hasComponent<IDComponent>()) self.getComponent<IDComponent>().setName(value);
-                })
+            .def("isValid", &script_api::IsAlive)
+            .def("getName", &script_api::GetEntityName)
+            .def("setName", &script_api::SetEntityName)
+            .def("getId", &script_api::GetEntityId)
+            .def_property_readonly("valid", &script_api::IsAlive)
+            .def_property_readonly("id", &script_api::GetEntityId)
+            .def_property_readonly("uuid", &script_api::GetEntityId)
+            .def_property("name", &script_api::GetEntityName, &script_api::SetEntityName)
             .def_property("activeSelf",
                 [](const Entity& self) { return self.activeSelf(); },
                 [](Entity& self, Bool value) { self.setActive(value); })
@@ -135,49 +139,28 @@ namespace dodoe::py_bindings {
                 if (!self.hasComponent<HierarchyComponent>()) return 0;
                 return static_cast<int>(self.getComponent<HierarchyComponent>().children.size());
             })
-            .def("addComponent", [](Entity& self, const String& type_name) -> py::object {
-                const auto* reg = FindComponentRegistry(type_name);
-                if (!reg) { throw py::key_error("unregistered component type: " + type_name); }
-                return reg->add_func(self);
+            .def("getComponents", [](Entity self) {
+                py::list result;
+                for (const auto& binding : script_api::GetComponents(self)) result.append(py::cast(binding));
+                return result;
             })
-            .def("getComponent", [](Entity& self, const String& type_name) -> py::object {
-                const auto* reg = FindComponentRegistry(type_name);
-                if (!reg) { return py::none(); }
-                return reg->get_func(self);
+            .def("addComponent", [](Entity self, const py::object& type) {
+                return WrapComponent(script_api::AddComponent(self, ComponentName(type)));
             })
-            .def("hasComponent", [](Entity& self, const String& type_name) -> bool {
-                const auto* reg = FindComponentRegistry(type_name);
-                if (!reg) { return false; }
-                return reg->has_func(self);
+            .def("getComponent", [](Entity self, const py::object& type) {
+                return WrapComponent(script_api::FindComponent(self, ComponentName(type)));
             })
-            .def("removeComponent", [](Entity& self, const String& type_name) {
-                const auto* reg = FindComponentRegistry(type_name);
-                if (!reg) { return; }
-                reg->remove_func(self);
+            .def("hasComponent", [](Entity self, const py::object& type) {
+                return bool(script_api::FindComponent(self, ComponentName(type)));
             })
-            .def("addComponent", [](Entity& self, const ComponentType& type) -> py::object {
-                const auto* reg = FindComponentRegistry(type.name);
-                if (!reg) { throw py::key_error("unregistered component type: " + type.name); }
-                return reg->add_func(self);
-            })
-            .def("getComponent", [](Entity& self, const ComponentType& type) -> py::object {
-                const auto* reg = FindComponentRegistry(type.name);
-                if (!reg || !self.valid()) return py::none();
-                return reg->get_func(self);
-            })
-            .def("hasComponent", [](Entity& self, const ComponentType& type) {
-                const auto* reg = FindComponentRegistry(type.name);
-                return reg && self.valid() && reg->has_func(self);
-            })
-            .def("removeComponent", [](Entity& self, const ComponentType& type) {
-                const auto* reg = FindComponentRegistry(type.name);
-                if (reg && self.valid()) reg->remove_func(self);
+            .def("removeComponent", [](Entity self, const py::object& type) {
+                return script_api::RemoveComponent(self, ComponentName(type));
             })
             .def("destroy", [](Entity& self) {
-                script_api::destroyEntity(self);
+                return script_api::DestroyEntity(self);
             })
             .def("enqueueDestroy", [](Entity& self) {
-                if (script_api::isAlive(self)) script_api::enqueueDestroy(self.uuid());
+                if (script_api::IsAlive(self) && self.hasComponent<IDComponent>()) script_api::EnqueueDestroy(self.uuid());
             })
             .def("setLinearVelocity", [](Entity& self, const Vector2f& velocity) {
                 setVelocity2d(self, velocity);
@@ -224,6 +207,13 @@ namespace dodoe::py_bindings {
     }
 
     void RegisterEntity(py::module_& m) {
+        using Binding = script_api::ComponentBinding;
+        py::class_<Binding>(m, "ComponentBinding")
+            .def_readonly("name", &Binding::name)
+            .def_property_readonly("managed", [](const Binding& b) { return b.kind == script_api::ComponentKind::Managed; })
+            .def("isValid", &Binding::isValid)
+            .def("getFieldsJson", &Binding::getFieldsJson)
+            .def("setFieldsJson", &Binding::setFieldsJson);
         py::class_<ComponentType>(m, "ComponentType")
             .def_readonly("name", &ComponentType::name);
         m.def_submodule("components");

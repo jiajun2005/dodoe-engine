@@ -22,7 +22,6 @@ namespace dodoe {
         static void RemoveHostExtension(void* token);
 
     private:
-        static void RegisterComponents();
         static void RegisterNativeBindings();
     };
 

@@ -61,6 +61,9 @@ namespace dodoe {
         bool invokeToolAction(const String& action_name, String& out_error);
         bool fetchScriptGcInfo(ScriptGcInfo& out_info);
 
+        String readManagedFields(UInt64 id, const String& name);
+        bool patchManagedFields(UInt64 id, const String& name, const String& fields);
+        DynamicArray<String> getManagedComponentNames(uint64_t entity_uuid);
         void loadEntityManagedComponentsFromManaged(uint64_t entity_uuid);
         bool getEntityManagedComponentFields(uint64_t entity_uuid,
                                               DynamicArray<Pair<String, Json>>& out_components);

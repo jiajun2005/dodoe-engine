@@ -1,6 +1,7 @@
 namespace GreenCake;
 
 using System;
+using System.Collections.Generic;
 
 public class Entity
 {
@@ -12,6 +13,15 @@ public class Entity
     public bool HasComponent<T>() where T : CakeComponent
     {
         return ComponentManager.Has<T>(this);
+    }
+
+    public IEnumerable<CakeComponent> GetComponents()
+    {
+        foreach (var type in NativeComponentTypes.All)
+            if (NativeCalls.Native_EntityHasComponent(ID, type))
+                yield return NativeProxyFactory.Create(type, this);
+        foreach (var component in ManagedComponentStore.GetAllComponents(ID))
+            if (component is not NativeComponent) yield return component;
     }
 
     public T GetComponent<T>() where T : CakeComponent

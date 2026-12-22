@@ -321,6 +321,10 @@
         public delegate* unmanaged<ulong, float, void> native_LineRendererComponent_thickness_set;
         public delegate* unmanaged<ulong, float*, float*, float*, float*, void> native_LineRendererComponent_color_get;
         public delegate* unmanaged<ulong, float, float, float, float, void> native_LineRendererComponent_color_set;
+        public delegate* unmanaged<ulong, byte*> native_LuaScriptComponent_script_path_get;
+        public delegate* unmanaged<ulong, byte*, void> native_LuaScriptComponent_script_path_set;
+        public delegate* unmanaged<ulong, bool> native_LuaScriptComponent_enabled_get;
+        public delegate* unmanaged<ulong, bool, void> native_LuaScriptComponent_enabled_set;
         public delegate* unmanaged<ulong, int> native_MeshRendererComponent_mesh_get;
         public delegate* unmanaged<ulong, int, void> native_MeshRendererComponent_mesh_set;
         public delegate* unmanaged<ulong, int> native_MeshRendererComponent_section_index_get;
@@ -339,6 +343,10 @@
         public delegate* unmanaged<ulong, float, float, float, void> native_PrefabInstanceComponent_scale_set;
         public delegate* unmanaged<ulong, byte*> native_PrefabInstanceComponent_overrides_get;
         public delegate* unmanaged<ulong, byte*, void> native_PrefabInstanceComponent_overrides_set;
+        public delegate* unmanaged<ulong, byte*> native_PythonScriptComponent_script_path_get;
+        public delegate* unmanaged<ulong, byte*, void> native_PythonScriptComponent_script_path_set;
+        public delegate* unmanaged<ulong, bool> native_PythonScriptComponent_enabled_get;
+        public delegate* unmanaged<ulong, bool, void> native_PythonScriptComponent_enabled_set;
         public delegate* unmanaged<ulong, float*, float*, void> native_RectRendererComponent_size_get;
         public delegate* unmanaged<ulong, float, float, void> native_RectRendererComponent_size_set;
         public delegate* unmanaged<ulong, float*, float*, float*, float*, void> native_RectRendererComponent_color_get;

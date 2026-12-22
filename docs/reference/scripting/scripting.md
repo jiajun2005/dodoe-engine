@@ -1,5 +1,8 @@
 # Scripting
 
+参见[共享组件绑定后端](binding-backend.md)，了解原生与托管组件查询、Lua 和 Python 脚本组件代理及测试。
+
+
 ## 目录
 
 | 目录 | 关键类型 |

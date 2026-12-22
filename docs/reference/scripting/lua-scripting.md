@@ -150,7 +150,11 @@ local scene2 = world:getScene("ModelTest")
 |---|---|---|
 | `isValid()` | `bool` | 实体是否存活 |
 | `getName()` | `string` | 实体名称 |
-| `getComponent(componentType)` | 组件实例\|nil | 获取组件读写代理 |
+| `getComponent(componentType)` | 组件实例或 ComponentBinding\|nil | 支持原生类型、字符串及 C# 完整类型名 |
+| `getComponents()` | table | 返回原生在前、托管在后的组件描述 |
+| `hasComponent(componentType)` | boolean | 查询实体实际挂载的组件 |
+| `addComponent(componentType)` | 组件实例或 ComponentBinding\|nil | 已存在时复用 |
+| `removeComponent(componentType)` | boolean | 移除组件，失败返回 false |
 | `getTransform()` | `TransformComponent\|nil` | `getComponent(dodoe.components.TransformComponent)` 的快捷方式 |
 | `destroy()` | `bool` | 销毁实体 |
 

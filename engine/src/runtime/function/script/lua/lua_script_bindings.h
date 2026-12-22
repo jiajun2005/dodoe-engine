@@ -13,6 +13,7 @@ struct lua_State;
 
 namespace dodoe {
 
+    namespace script_api { struct ComponentBinding; }
     class Scene;
     class World;
     class TimeSystem;
@@ -98,7 +99,7 @@ namespace dodoe {
         void registerInputBindings(sol::state_view lua, sol::table dodoe_api);
         void clearInputSubscriptions();
         [[nodiscard]] sol::object wrapEntity(const Entity& entity) const;
-        [[nodiscard]] sol::object getComponent(const Entity& entity, const ComponentType& type) const;
+        [[nodiscard]] sol::object wrapComponent(const script_api::ComponentBinding& binding) const;
 #endif
         void log(const String& message) const;
         void warn(const String& message) const;

@@ -4,7 +4,7 @@
 
 #include "py_bindings.h"
 
-#include "runtime/function/script/api/scene_api.h"
+#include "runtime/function/script/api/script_scene_bindings.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/world.h"
 #include "runtime/function/world/scene.h"
@@ -44,28 +44,9 @@ namespace dodoe::py_bindings {
         return false;
     }
 
-    static Entity FindSceneEntityByName(Scene& scene, const String& name) {
-        for (Entity entity : scene.getEntities()) {
-            if (!entity.valid()) continue;
-            if (entity.hasComponent<IDComponent>() && entity.getComponent<IDComponent>().name == name) {
-                return entity;
-            }
-            if (entity.hasComponent<TagComponent>() && entity.getComponent<TagComponent>().tag == name) {
-                return entity;
-            }
-        }
-        return Entity();
-    }
-
     static py::list SceneEntitiesToPython(const DynamicArray<Entity>& entities) {
         py::list result;
         for (Entity entity : entities) result.append(py::cast(entity));
-        return result;
-    }
-
-    static py::list SceneEntitiesByTag(Scene& scene, const String& tag) {
-        py::list result;
-        for (Entity entity : scene.getEntitiesByTag(tag)) result.append(py::cast(entity));
         return result;
     }
 
@@ -108,20 +89,20 @@ namespace dodoe::py_bindings {
                 scene.save();
                 return true;
             })
-            .def("createEntity", [](Scene& scene, const String& name) { return script_api::createEntity(&scene, name); },
+            .def("createEntity", [](Scene& scene, const String& name) { return script_api::CreateEntity(&scene, name); },
                 py::arg("name") = String("Entity"))
             .def("findEntityByName", [](Scene& scene, const String& name) {
-                return FindSceneEntityByName(scene, name);
+                return scene.tryGetEntityByName(name);
             })
             .def("findEntityByTag", [](Scene& scene, const String& tag) {
-                return script_api::findEntityByTag(scene, tag);
+                return script_api::FindEntityByTag(scene, tag);
             })
             .def("findEntitiesByTag", [](Scene& scene, const String& tag) {
-                return SceneEntitiesByTag(scene, tag);
+                return SceneEntitiesToPython(scene.getEntitiesByTag(tag));
             })
             .def("getEntities", [](Scene& scene) { return SceneEntitiesToPython(scene.getEntities()); })
             .def("destroyEntity", [](Scene& scene, Entity entity) {
-                if (entity.getScene() == &scene) script_api::destroyEntity(entity);
+                if (entity.getScene() == &scene) script_api::DestroyEntity(entity);
             });
 
         py::class_<World>(m, "World")
@@ -232,10 +213,10 @@ namespace dodoe::py_bindings {
         m.def("createEntity", [](const String& name) -> Entity {
             World* world = GetWorld();
             Scene* scene = world ? world->getActiveScene() : nullptr;
-            return script_api::createEntity(scene, name);
+            return script_api::CreateEntity(scene, name);
         }, py::arg("name") = String("Entity"));
         m.def("destroyEntity", [](Entity entity) {
-            script_api::destroyEntity(entity);
+            script_api::DestroyEntity(entity);
         });
     }
 

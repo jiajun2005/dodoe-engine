@@ -34,7 +34,7 @@ namespace Generator
             std::string cs_bind_get_type, cs_bind_set_type;
         };
 
-        static std::string snakeToPascal(const std::string& snake)
+        static std::string SnakeToPascal(const std::string& snake)
         {
             std::string result;
             bool upper = true;
@@ -47,7 +47,7 @@ namespace Generator
             return result;
         }
 
-        static std::string snakeToCamel(const std::string& snake)
+        static std::string SnakeToCamel(const std::string& snake)
         {
             std::string result;
             bool upper = false;
@@ -63,7 +63,7 @@ namespace Generator
             return result;
         }
 
-        static std::string resolveCsType(const std::string& cppType, std::string& outCppType)
+        static std::string ResolveCsType(const std::string& cppType, std::string& outCppType)
         {
             std::string t = cppType;
             if (t.find("const ") == 0) t = t.substr(6);
@@ -97,12 +97,12 @@ namespace Generator
             return "";
         }
 
-        static bool isValueCsType(const std::string& t)
+        static bool IsValueCsType(const std::string& t)
         {
             return t == "float" || t == "int" || t == "uint" || t == "ulong" || t == "bool";
         }
 
-        static bool isStructCsType(const std::string& t)
+        static bool IsStructCsType(const std::string& t)
         {
             return t == "Vector2i" || t == "Vector2f" ||
                    t == "Vector3i" || t == "Vector3f" ||
@@ -110,23 +110,23 @@ namespace Generator
                    t == "Color";
         }
 
-        static std::string nativeFuncName(const std::string& comp, const std::string& field)
+        static std::string NativeFuncName(const std::string& comp, const std::string& field)
         {
             return "native_" + comp + "_" + field;
         }
-        static std::string cppFuncName(const std::string& comp, const std::string& field, const std::string& suffix)
+        static std::string CppFuncName(const std::string& comp, const std::string& field, const std::string& suffix)
         {
-            return nativeFuncName(comp, field) + "_" + suffix;
+            return NativeFuncName(comp, field) + "_" + suffix;
         }
 
-        static bool isObjectType(const std::string& t) { return t.find("PPtr<") == 0; }
+        static bool IsObjectType(const std::string& t) { return t.find("PPtr<") == 0; }
 
-        static bool isPyBindable(const std::string& t)
+        static bool IsPyBindable(const std::string& t)
         {
-            return !isObjectType(t) && t != "UUID";
+            return !IsObjectType(t) && t != "UUID";
         }
 
-        static bool hasDirtyField(const std::shared_ptr<Class>& class_temp)
+        static bool HasDirtyField(const std::shared_ptr<Class>& class_temp)
         {
             for (const auto& field : class_temp->m_fields) {
                 if (field && field->m_name == "dirty") {
@@ -136,7 +136,7 @@ namespace Generator
             return false;
         }
 
-        static bool hasDirtyField(const Class* class_temp)
+        static bool HasDirtyField(const Class* class_temp)
         {
             if (!class_temp) return false;
             for (const auto& field : class_temp->m_fields) {
@@ -147,13 +147,13 @@ namespace Generator
             return false;
         }
 
-        static void buildCsProxyBodies(const std::string& compName, const std::string& csField, const std::string& csType, FieldBindingInfo& info)
+        static void BuildCsProxyBodies(const std::string& compName, const std::string& csField, const std::string& csType, FieldBindingInfo& info)
         {
             std::string callPrefix = "NativeCalls." + compName + "_" + csField;
-            if (isObjectType(info.field_type_cpp)) {
+            if (IsObjectType(info.field_type_cpp)) {
                 info.cs_proxy_getter = "return Object.FindObjectFromInstanceID<" + csType + ">(" + callPrefix + "_Get(Entity.ID))!;";
                 info.cs_proxy_setter = callPrefix + "_Set(Entity.ID, value?.InstanceID ?? 0);";
-            } else if (isValueCsType(csType) || csType == "string") {
+            } else if (IsValueCsType(csType) || csType == "string") {
                 info.cs_proxy_getter = "return " + callPrefix + "_Get(Entity.ID);";
                 info.cs_proxy_setter = callPrefix + "_Set(Entity.ID, value);";
             } else {
@@ -163,21 +163,21 @@ namespace Generator
         }
 
         // Build C# NativeCalls method bodies (call b->native_xxx_get/set function pointers)
-        static void buildCsNativeCallBodies(const std::string& compName, const std::string& csField, const std::string& csType, FieldBindingInfo& info)
+        static void BuildCsNativeCallBodies(const std::string& compName, const std::string& csField, const std::string& csType, FieldBindingInfo& info)
         {
-            std::string fn = nativeFuncName(compName, csField);
+            std::string fn = NativeFuncName(compName, csField);
 
-            if (isObjectType(info.field_type_cpp)) {
+            if (IsObjectType(info.field_type_cpp)) {
                 info.cs_nc_ret_type = "int";
                 info.cs_nc_setter_param = "int v";
                 info.cs_nc_method_get = "return b->" + fn + "_get(entityId);";
                 info.cs_nc_method_set = "b->" + fn + "_set(entityId, v);";
-            } else if (isValueCsType(csType)) {
+            } else if (IsValueCsType(csType)) {
                 info.cs_nc_ret_type = csType;
                 info.cs_nc_setter_param = csType + " v";
                 info.cs_nc_method_get = "return b->" + fn + "_get(entityId);";
                 info.cs_nc_method_set = "b->" + fn + "_set(entityId, v);";
-            } else if (isStructCsType(csType)) {
+            } else if (IsStructCsType(csType)) {
                 info.cs_nc_ret_type = csType;
                 if (csType == "Vector2i") {
                     info.cs_nc_setter_param = "ref Vector2i v";
@@ -221,7 +221,7 @@ namespace Generator
             }
         }
 
-        static std::string paramNames(const std::string& params) {
+        static std::string ParamNames(const std::string& params) {
             std::string out;
             std::string cur;
             for (char ch : params) {
@@ -242,18 +242,18 @@ namespace Generator
             return out;
         }
 
-        static void buildCppBodies(const std::string& compName, const std::string& fieldName, const std::string& csType, FieldBindingInfo& info, bool markDirty)
+        static void BuildCppBodies(const std::string& compName, const std::string& fieldName, const std::string& csType, FieldBindingInfo& info, bool markDirty)
         {
-            std::string fnGet = cppFuncName(compName, fieldName, "get");
-            std::string fnSet = cppFuncName(compName, fieldName, "set");
+            std::string fnGet = CppFuncName(compName, fieldName, "get");
+            std::string fnSet = CppFuncName(compName, fieldName, "set");
             const std::string access = "script_fields::" + compName + "_" + fieldName;
-            const std::string read = access + "::get(*c)";
-            const std::string write = access + "::set(*c, ";
+            const std::string read = access + "::Get(*c)";
+            const std::string write = access + "::Set(*c, ";
             const std::string lookup = "if (auto* c = TryGetComponent<" + compName + ">(uuid)) ";
             info.cpp_func_get = fnGet;
             info.cpp_func_set = fnSet;
 
-            if (isObjectType(info.field_type_cpp)) {
+            if (IsObjectType(info.field_type_cpp)) {
                 info.cpp_ret_type = "int";
                 info.cpp_get_params = "";
                 info.cpp_set_params = "int v";
@@ -284,7 +284,7 @@ namespace Generator
                 info.cpp_set_params = "uint64_t v";
                 info.cpp_getter_body = lookup + "return (uint64_t)" + read + "; return 0;";
                 info.cpp_setter_body = lookup + write + "UUID(v));";
-            } else if (isStructCsType(csType)) {
+            } else if (IsStructCsType(csType)) {
                 info.cpp_ret_type = "void";
                 const bool color = csType == "Color";
                 const std::string axes = color ? "rgba" : std::string("xyzw").substr(0, csType[6] - '0');
@@ -317,7 +317,7 @@ namespace Generator
             }
 
             if (!info.cpp_setter_body.empty() && !info.cpp_set_params.empty()) {
-                std::string names = paramNames(info.cpp_set_params);
+                std::string names = ParamNames(info.cpp_set_params);
                 std::string capture;
                 if (info.cpp_set_params.find("const char*") != std::string::npos) {
                     capture = "uuid, _v = std::string(v ? v : \"\")";
@@ -331,16 +331,16 @@ namespace Generator
             }
         }
 
-        static void buildBindingsEntries(const std::string& compName, const std::string& fieldName, const std::string& csType, FieldBindingInfo& info)
+        static void BuildBindingsEntries(const std::string& compName, const std::string& fieldName, const std::string& csType, FieldBindingInfo& info)
         {
-            std::string nativeGet = nativeFuncName(compName, fieldName) + "_get";
-            std::string nativeSet = nativeFuncName(compName, fieldName) + "_set";
+            std::string nativeGet = NativeFuncName(compName, fieldName) + "_get";
+            std::string nativeSet = NativeFuncName(compName, fieldName) + "_set";
 
             info.cpp_bind_get_name = nativeGet;
             info.cpp_bind_set_name = nativeSet;
 
             bool isUuid = (info.field_type_cpp == "UUID" || info.field_type_cpp == "UUID");
-            std::string bindCsType = isObjectType(info.field_type_cpp) ? "int" : (isUuid ? "uint64_t" : csType);
+            std::string bindCsType = IsObjectType(info.field_type_cpp) ? "int" : (isUuid ? "uint64_t" : csType);
 
             // C# delegate type mapper
             auto csParamType = [](const std::string& cpp) -> std::string {
@@ -354,7 +354,7 @@ namespace Generator
                 return "int";
             };
 
-            if (isObjectType(info.field_type_cpp))
+            if (IsObjectType(info.field_type_cpp))
             {
                 info.cpp_bind_get_ret = "int";
                 info.cpp_bind_get_sig = "(uint64_t e)";
@@ -366,7 +366,7 @@ namespace Generator
                 info.cpp_bind_set_invoke = "e, v";
                 info.cs_bind_set_type = "delegate* unmanaged<ulong, int, void>";
             }
-            else if (isValueCsType(csType))
+            else if (IsValueCsType(csType))
             {
                 info.cpp_bind_get_ret = bindCsType;
                 info.cpp_bind_get_sig = "(uint64_t e)";
@@ -378,7 +378,7 @@ namespace Generator
                 info.cpp_bind_set_invoke = "e, v";
                 info.cs_bind_set_type = "delegate* unmanaged<ulong, " + csType + ", void>";
             }
-            else if (isStructCsType(csType))
+            else if (IsStructCsType(csType))
             {
                 info.cpp_bind_get_ret = "void";
                 info.cpp_bind_set_ret = "void";
@@ -453,11 +453,11 @@ namespace Generator
             }
         }
 
-        static bool buildBinding(const std::string& className, std::shared_ptr<Field> field, FieldBindingInfo& info)
+        static bool BuildBinding(const std::string& className, std::shared_ptr<Field> field, FieldBindingInfo& info)
         {
             info.field_name = field->m_name;
-            info.field_name_cs = snakeToPascal(field->m_name);
-            info.field_type_cs = resolveCsType(field->m_type, info.field_type_cpp);
+            info.field_name_cs = SnakeToPascal(field->m_name);
+            info.field_type_cs = ResolveCsType(field->m_type, info.field_type_cpp);
             if (info.field_type_cs.empty()) return false;
 
             bool hasGetter = false;
@@ -478,10 +478,10 @@ namespace Generator
                 ? "component.set" + info.field_name_cs + "(value);"
                 : "component." + info.field_name + " = value;";
 
-            buildCsProxyBodies(className, info.field_name_cs, info.field_type_cs, info);
-            buildCsNativeCallBodies(className, info.field_name, info.field_type_cs, info);
-            buildCppBodies(className, info.field_name, info.field_type_cs, info, hasDirtyField(field->m_parent));
-            buildBindingsEntries(className, info.field_name, info.field_type_cs, info);
+            BuildCsProxyBodies(className, info.field_name_cs, info.field_type_cs, info);
+            BuildCsNativeCallBodies(className, info.field_name, info.field_type_cs, info);
+            BuildCppBodies(className, info.field_name, info.field_type_cs, info, HasDirtyField(field->m_parent));
+            BuildBindingsEntries(className, info.field_name, info.field_type_cs, info);
             return true;
         }
 
@@ -524,19 +524,19 @@ namespace Generator
                 if (!field->shouldCompile()) continue;
 
                 FieldBindingInfo info;
-                if (!buildBinding(class_temp->getClassName(), field, info)) continue;
+                if (!BuildBinding(class_temp->getClassName(), field, info)) continue;
 
 
                 // NativeComponents.generated.cs — proxy class fields
                 Mustache::data fd;
                 fd.set("field_name", info.field_name);
-                fd.set("field_name_py", snakeToCamel(info.field_name));
+                fd.set("field_name_py", SnakeToCamel(info.field_name));
                 fd.set("field_name_cs", info.field_name_cs);
                 fd.set("field_type_cs", info.field_type_cs);
-                const bool portable = isPyBindable(info.field_type_cpp);
+                const bool portable = IsPyBindable(info.field_type_cpp);
                 hasLuaFields |= portable;
                 fd.set("portable", portable);
-                fd.set("shared_access", !isObjectType(info.field_type_cpp));
+                fd.set("shared_access", !IsObjectType(info.field_type_cpp));
                 fd.set("field_type_cpp", info.field_type_cpp);
                 fd.set("lua_type", info.field_type_cpp == "String" ? "std::string" : info.field_type_cpp);
                 fd.set("getter_expression", info.getter_expression);

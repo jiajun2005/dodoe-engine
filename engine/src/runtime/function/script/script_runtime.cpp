@@ -249,6 +249,38 @@ namespace dodoe {
         return true;
     }
 
+    String ScriptRuntime::readManagedFields(UInt64 id, const String& name) {
+        if (!m_call) return {};
+        void* args[] = { &id, const_cast<char*>(name.c_str()) };
+        void* result = nullptr;
+        const int rc = m_call(ScriptCommand::GetManagedComponentFields, args, &result);
+        const CoTaskMemResult owned(result);
+        return rc == 1 && result ? String(owned.get()) : String{};
+    }
+
+    bool ScriptRuntime::patchManagedFields(UInt64 id, const String& name, const String& fields) {
+        if (!m_call) return false;
+        void* args[] = { &id, const_cast<char*>(name.c_str()), const_cast<char*>(fields.c_str()) };
+        return m_call(ScriptCommand::PatchManagedComponentFields, args, nullptr) == 1;
+    }
+
+    DynamicArray<String> ScriptRuntime::getManagedComponentNames(uint64_t entity_uuid) {
+        DynamicArray<String> names;
+        if (!m_call) return names;
+        void* args[] = { &entity_uuid };
+        void* result = nullptr;
+        const int count = m_call(ScriptCommand::GetManagedComponentNames, args, &result);
+        const CoTaskMemResult owned(result);
+        if (count <= 0 || !result) return names;
+        const Json data = Json::parse(owned.get(), nullptr, false);
+        if (data.is_array()) {
+            for (const auto& name : data) {
+                if (name.is_string()) names.emplace_back(name.get_ref<const std::string&>().c_str());
+            }
+        }
+        return names;
+    }
+
     void ScriptRuntime::loadEntityManagedComponentsFromManaged(uint64_t entity_uuid) {
         if (!m_call) return;
 

@@ -320,6 +320,10 @@
     X(native_LineRendererComponent_thickness_set, void, (uint64_t e, float v), e, v) \
     X(native_LineRendererComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \
     X(native_LineRendererComponent_color_set, void, (uint64_t e, float r, float g, float b, float a), e, r, g, b, a) \
+    X(native_LuaScriptComponent_script_path_get, const char*, (uint64_t e), e) \
+    X(native_LuaScriptComponent_script_path_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_LuaScriptComponent_enabled_get, bool, (uint64_t e), e) \
+    X(native_LuaScriptComponent_enabled_set, void, (uint64_t e, bool v), e, v) \
     X(native_MeshRendererComponent_mesh_get, int, (uint64_t e), e) \
     X(native_MeshRendererComponent_mesh_set, void, (uint64_t e, int v), e, v) \
     X(native_MeshRendererComponent_section_index_get, int, (uint64_t e), e) \
@@ -338,6 +342,10 @@
     X(native_PrefabInstanceComponent_scale_set, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_PrefabInstanceComponent_overrides_get, const char*, (uint64_t e), e) \
     X(native_PrefabInstanceComponent_overrides_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_PythonScriptComponent_script_path_get, const char*, (uint64_t e), e) \
+    X(native_PythonScriptComponent_script_path_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_PythonScriptComponent_enabled_get, bool, (uint64_t e), e) \
+    X(native_PythonScriptComponent_enabled_set, void, (uint64_t e, bool v), e, v) \
     X(native_RectRendererComponent_size_get, void, (uint64_t e, float* x, float* y), e, x, y) \
     X(native_RectRendererComponent_size_set, void, (uint64_t e, float x, float y), e, x, y) \
     X(native_RectRendererComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \

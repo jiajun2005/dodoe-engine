@@ -6,6 +6,9 @@
 
 #ifdef DODOE_PYTHON_ENABLED
 #include <pybind11/embed.h>
+#include "runtime/function/script/api/script_scene_bindings.h"
+#include "runtime/function/world/components/python_script_component.h"
+#include <unordered_map>
 #include "py_bindings.h"
 #endif
 
@@ -15,6 +18,93 @@ namespace dodoe {
     struct PythonScriptExtension::PythonState {
         pybind11::scoped_interpreter interpreter{};
         pybind11::dict main_script{};
+
+        struct Behaviour {
+            Entity entity{};
+            String path;
+            pybind11::dict globals;
+            bool started{false};
+            bool failed{false};
+
+            void invoke(const char* name, float dt = 0.0f, bool pass_dt = false) {
+                try {
+                    if (!globals.contains(name)) return;
+                    pybind11::object callback = globals[name];
+                    if (pass_dt) callback(dt);
+                    else callback();
+                } catch (const std::exception& error) {
+                    failed = true;
+                    DO_ERROR("Python component '{}' {} failed: {}", path, name, error.what());
+                }
+            }
+        };
+
+        std::unordered_map<UInt64, Behaviour> behaviours;
+
+        // Snapshot entities before executing user code, which can mutate the registry.
+        void synchronize() {
+            std::unordered_map<UInt64, Entity> active;
+            if (auto* world = GetWorld()) {
+                for (auto* scene : world->getActiveScenes()) {
+                    if (!scene) continue;
+                    for (Entity entity : scene->registry().view<IDComponent, PythonScriptComponent>()) {
+                        const auto& component = entity.getComponent<PythonScriptComponent>();
+                        if (component.enabled && !component.script_path.empty())
+                            active.emplace(static_cast<UInt64>(entity.uuid()), entity);
+                    }
+                }
+            }
+            for (auto it = behaviours.begin(); it != behaviours.end();) {
+                auto& behaviour = it->second;
+                const auto match = active.find(it->first);
+                if (match != active.end() && match->second == behaviour.entity &&
+                    script_api::IsAlive(behaviour.entity) && behaviour.entity.hasComponent<PythonScriptComponent>() &&
+                    behaviour.entity.getComponent<PythonScriptComponent>().script_path == behaviour.path) {
+                    ++it;
+                    continue;
+                }
+                if (behaviour.started) behaviour.invoke("onFinalize");
+                it = behaviours.erase(it);
+            }
+            for (auto& [id, entity] : active) {
+                if (behaviours.contains(id) || !script_api::IsAlive(entity) ||
+                    !entity.hasComponent<PythonScriptComponent>()) continue;
+                const auto component = entity.getComponent<PythonScriptComponent>();
+                if (!component.enabled || component.script_path.empty()) continue;
+                auto& behaviour = behaviours[id];
+                behaviour.entity = entity;
+                behaviour.path = component.script_path;
+                try {
+                    FsPath path(component.script_path.c_str());
+                    if (path.is_relative() && Project::ActiveProject()) path = Project::AssetDirectory() / path;
+                    behaviour.globals["entity"] = pybind11::cast(Entity(entity));
+                    behaviour.globals["dodoe"] = pybind11::module_::import("dodoe");
+                    behaviour.globals["__file__"] = path.string();
+                    pybind11::eval_file(path.string(), behaviour.globals);
+                    behaviour.invoke("onStart");
+                    behaviour.started = !behaviour.failed;
+                } catch (const std::exception& error) {
+                    behaviour.failed = true;
+                    DO_ERROR("Python component '{}' load failed: {}", behaviour.path, error.what());
+                }
+            }
+        }
+
+        void update(const char* name, float dt) {
+            for (auto& [id, behaviour] : behaviours) {
+                auto& entity = behaviour.entity;
+                if (!behaviour.started || behaviour.failed || !script_api::IsAlive(entity) ||
+                    !entity.hasComponent<PythonScriptComponent>()) continue;
+                const auto& component = entity.getComponent<PythonScriptComponent>();
+                if (component.enabled && component.script_path == behaviour.path) behaviour.invoke(name, dt, true);
+            }
+        }
+
+        void finalize() {
+            for (auto& [id, behaviour] : behaviours)
+                if (behaviour.started) behaviour.invoke("onFinalize");
+            behaviours.clear();
+        }
     };
 #endif
 
@@ -53,6 +143,7 @@ namespace dodoe {
         if (m_state) {
             {
                 pybind11::gil_scoped_acquire acquire;
+                m_state->finalize();
                 m_state->main_script = pybind11::dict{};
             }
             py_bindings::Shutdown();
@@ -79,12 +170,18 @@ namespace dodoe {
                 DO_INFO("Python main.py doStart completed");
             }
         }
+        pybind11::gil_scoped_acquire acquire;
+        m_state->synchronize();
 #endif
     }
 
     void PythonScriptExtension::onRuntimeUpdate(const float dt) {
 #ifdef DODOE_PYTHON_ENABLED
         if (m_main_started) invokeMainCallback("doUpdate", dt, true);
+        if (!m_state) return;
+        pybind11::gil_scoped_acquire acquire;
+        m_state->synchronize();
+        m_state->update("onUpdate", dt);
 #else
         (void)dt;
 #endif
@@ -93,6 +190,9 @@ namespace dodoe {
     void PythonScriptExtension::onRuntimeFixedUpdate(const float fixed_dt) {
 #ifdef DODOE_PYTHON_ENABLED
         if (m_main_started) invokeMainCallback("doFixedUpdate", fixed_dt, true);
+        if (!m_state) return;
+        pybind11::gil_scoped_acquire acquire;
+        m_state->update("onFixedUpdate", fixed_dt);
 #else
         (void)fixed_dt;
 #endif
@@ -103,6 +203,7 @@ namespace dodoe {
         if (m_main_started) invokeMainCallback("doFinalize");
         if (m_state) {
             pybind11::gil_scoped_acquire acquire;
+            m_state->finalize();
             m_state->main_script = pybind11::dict{};
         }
 #endif

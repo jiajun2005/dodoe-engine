@@ -161,8 +161,8 @@ public class GameObject
     public T[] GetComponents<T>() where T : CakeComponent
     {
         var list = new List<T>();
-        var direct = GetComponent<T>();
-        if (direct != null) list.Add(direct);
+        foreach (var component in Entity.GetComponents())
+            if (component is T match) list.Add(match);
         return list.ToArray();
     }
 

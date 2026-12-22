@@ -2,6 +2,16 @@ namespace GreenCake;
 
 using System;
 
+internal static class NativeComponentTypes
+{
+    internal static readonly Type[] All =
+    {
+{{#class_defines}}
+        typeof({{class_name}}),
+{{/class_defines}}
+    };
+}
+
 {{#class_defines}}
 public sealed class {{class_name}} : NativeComponent
 {

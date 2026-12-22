@@ -32,10 +32,10 @@ namespace dodoe {
             component_type["{{field_name}}"] = sol::property(
                 [](ComponentView& view) -> {{&lua_type}} {
                     auto* component = view.get();
-                    return component ? {{&lua_type}}(script_fields::{{class_name}}_{{field_name}}::get(*component)) : {{&lua_type}}{};
+                    return component ? {{&lua_type}}(script_fields::{{class_name}}_{{field_name}}::Get(*component)) : {{&lua_type}}{};
                 },
                 [](ComponentView& view, const {{&lua_type}}& value) {
-                    if (auto* component = view.get()) { script_fields::{{class_name}}_{{field_name}}::set(*component, value); }
+                    if (auto* component = view.get()) { script_fields::{{class_name}}_{{field_name}}::Set(*component, value); }
                 });
 {{/portable}}
 {{/field_defines}}

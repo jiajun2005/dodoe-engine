@@ -1171,6 +1171,26 @@ LuaScriptComponent& Serializer::read(const Json& json_context, LuaScriptComponen
     return instance;
 }
 template<>
+Json Serializer::write(const PythonScriptComponent& instance) {
+    Json j = Json::object();
+    j["script_path"] = Serializer::write(instance.script_path);
+    j["enabled"] = Serializer::write(instance.enabled);
+    return j;
+}
+
+template<>
+PythonScriptComponent& Serializer::read(const Json& json_context, PythonScriptComponent& instance) {
+    if (json_context.is_object()) {
+        if (json_context.contains("script_path")) {
+            Serializer::read(json_context.at("script_path"), instance.script_path);
+        }
+        if (json_context.contains("enabled")) {
+            Serializer::read(json_context.at("enabled"), instance.enabled);
+        }
+    }
+    return instance;
+}
+template<>
 Json Serializer::write(const MaterialAsset& instance) {
     Json j = Json::object();
     j["m_color"] = Serializer::write(instance.m_color);

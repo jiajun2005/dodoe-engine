@@ -8,14 +8,15 @@
 #include <utility>
 #include <vector>
 
-#include "runtime/function/script/api/scene_api.h"
+#include "runtime/function/script/api/script_scene_bindings.h"
+#include "runtime/core/meta/component_db.h"
 #include "runtime/core/application.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/input/input.h"
 #include "runtime/function/input/input_serialization.h"
 #include "runtime/function/script/script_engine.h"
 #include "runtime/function/script/script_system.h"
-#include "runtime/function/script/api/time_api.h"
+#include "runtime/function/script/api/script_time_bindings.h"
 #include "runtime/function/physics/physics_system.h"
 #include "_generated/script/component_access.generated.h"
 #include "runtime/function/world/world.h"
@@ -60,29 +61,6 @@ namespace dodoe {
 
         static std::vector<HostExtension> s_hostExtensions;
 
-        static std::unordered_map<String, std::function<int(Entity)>> s_EntityHasComponentFuncUmap;
-        static std::unordered_map<String, std::function<void(Entity)>> s_EntityAddComponentFuncUmap;
-        static std::unordered_map<String, std::function<void(Entity)>> s_EntityRemoveComponentFuncUmap;
-        static std::unordered_map<String, int> s_ComponentTypeIdByName;
-        static DynamicArray<std::function<int(Entity)>> s_EntityHasComponentById;
-        static DynamicArray<std::function<void(Entity)>> s_EntityAddComponentById;
-        static DynamicArray<std::function<void(Entity)>> s_EntityRemoveComponentById;
-
-        template<typename... T> struct ComponentGroup { };
-
-        using NativeComponents = ComponentGroup<
-            IDComponent, TagComponent, TransformComponent,
-            AnimatorComponent, CameraComponent, BoxCollider2DComponent,
-            CapsuleCollider2DComponent, CircleCollider2DComponent,
-            EdgeCollider2DComponent, PolygonCollider2DComponent,
-            MeshRendererComponent, Rigidbody2DComponent, SpriteRendererComponent,
-            RectRendererComponent, LineRendererComponent, CircleRendererComponent,
-            DistanceJoint2DComponent, FixedJoint2DComponent,
-            RevoluteJoint2DComponent, SliderJoint2DComponent, WheelJoint2DComponent,
-            AudioSourceComponent, AudioListenerComponent,
-            TilemapComponent, TileLayerComponent
-        >;
-
         template<typename TC>
         static String ResolveManagedComponentName() {
             std::string_view tn = typeid(TC).name();
@@ -93,36 +71,10 @@ namespace dodoe {
             return String(n);
         }
 
-        template<typename TC>
-        static void RegisterNativeComponent() {
-            auto name = ResolveManagedComponentName<TC>();
-            std::function<int(Entity)> has_fn = [](Entity e) { return e.hasComponent<TC>() ? 1 : 0; };
-            std::function<void(Entity)> add_fn = [](Entity e) { if (!e.hasComponent<TC>()) e.addComponent<TC>(); };
-            std::function<void(Entity)> remove_fn = [](Entity e) { if (e.hasComponent<TC>()) e.removeComponent<TC>(); };
-            s_EntityHasComponentFuncUmap[name] = has_fn;
-            s_EntityAddComponentFuncUmap[name] = add_fn;
-            s_EntityRemoveComponentFuncUmap[name] = remove_fn;
-
-            auto it = s_ComponentTypeIdByName.find(name);
-            if (it == s_ComponentTypeIdByName.end()) {
-                const int id = static_cast<int>(s_EntityHasComponentById.size());
-                s_ComponentTypeIdByName[name] = id;
-                s_EntityHasComponentById.push_back(has_fn);
-                s_EntityAddComponentById.push_back(add_fn);
-                s_EntityRemoveComponentById.push_back(remove_fn);
-            } else {
-                const int id = it->second;
-                s_EntityHasComponentById[static_cast<Size_t>(id)] = has_fn;
-                s_EntityAddComponentById[static_cast<Size_t>(id)] = add_fn;
-                s_EntityRemoveComponentById[static_cast<Size_t>(id)] = remove_fn;
-            }
+        static Scene* GetCurrentScene() {
+            auto* world = GetWorld();
+            return world ? world->getActiveScene() : nullptr;
         }
-        template<typename... TC>
-        static void RegisterNativeComponents() { (RegisterNativeComponent<TC>(), ...); }
-        template<typename... TC>
-        static void RegisterNativeComponents(ComponentGroup<TC...>) { RegisterNativeComponents<TC...>(); }
-
-        static Scene* GetCurrentScene() { Scene* s = GetWorld()->getActiveScene(); DO_ASSERT(s); return s; }
 
         static Entity TryGetEntityByUuid(uint64_t uuid) {
             if (Scene* s = GetCurrentScene()) {
@@ -149,7 +101,7 @@ namespace dodoe {
         static bool TryBufferComponentWrite(std::function<void()> write) {
             if (!write) return false;
             auto* world = GetWorld();
-            auto* scene = world->getActiveScene();
+            auto* scene = world ? world->getActiveScene() : nullptr;
             if (!scene) return false;
             world->getCommandBuffer().bufferComponentWrite(std::move(write));
             return true;
@@ -241,32 +193,38 @@ namespace dodoe {
             }
         }
 
+        // NativeCalls never falls back to managed code. C# owns its managed store.
+        static Entity FindQueryEntity(uint64_t uuid) {
+            auto* scene = GetCurrentScene();
+            return scene ? scene->tryGetEntityByUUID(UUID(uuid)) : Entity{};
+        }
+
         static int native_entity_has_component(uint64_t uuid, const char* type) {
-            Entity e = TryGetEntityByUuid(uuid);
-            return (e.valid() && type && s_EntityHasComponentFuncUmap.count(type)) ? s_EntityHasComponentFuncUmap.at(type)(e) : 0;
+            Entity e = FindQueryEntity(uuid);
+            return e.valid() && type && ComponentDB::self().hasComponent(e, type);
         }
         static int native_component_exists(uint64_t, const char* type) {
-            if (!type) return 0;
-            return (s_EntityHasComponentFuncUmap.count(type) || s_EntityRemoveComponentFuncUmap.count(type)) ? 1 : 0;
+            return type && ComponentDB::self().find(type);
         }
         static void native_entity_add_component(uint64_t uuid, const char* type) {
             Entity e = TryGetEntityByUuid(uuid);
-            if (e.valid() && type && s_EntityAddComponentFuncUmap.count(type)) s_EntityAddComponentFuncUmap.at(type)(e);
+            if (e.valid() && type) ComponentDB::self().addComponent(e, type);
         }
         static void native_entity_remove_component(uint64_t uuid, const char* type) {
             Entity e = TryGetEntityByUuid(uuid);
-            if (e.valid() && type && s_EntityRemoveComponentFuncUmap.count(type)) s_EntityRemoveComponentFuncUmap.at(type)(e);
+            const auto* entry = type ? ComponentDB::self().find(type) : nullptr;
+            if (e.valid() && entry && entry->canAdd()) ComponentDB::self().removeComponent(e, type);
         }
-
         static int native_component_type_id(const char* type) {
-            if (!type) return -1;
-            auto it = s_ComponentTypeIdByName.find(type);
-            return it != s_ComponentTypeIdByName.end() ? it->second : -1;
+            const auto& db = ComponentDB::self();
+            const auto* entry = type ? db.find(type) : nullptr;
+            return entry ? static_cast<int>(entry - db.entries().data()) : -1;
         }
         static int native_entity_has_component_id(uint64_t uuid, int type_id) {
-            if (type_id < 0 || static_cast<Size_t>(type_id) >= s_EntityHasComponentById.size()) return 0;
-            Entity e = TryGetEntityByUuid(uuid);
-            return e.valid() ? s_EntityHasComponentById[static_cast<Size_t>(type_id)](e) : 0;
+            const auto& entries = ComponentDB::self().entries();
+            if (type_id < 0 || static_cast<Size_t>(type_id) >= entries.size()) return 0;
+            Entity e = FindQueryEntity(uuid);
+            return e.valid() && entries[type_id].contains(e);
         }
 
         static int native_input_register_action_map(const char* map_name, int priority) {
@@ -503,43 +461,49 @@ namespace dodoe {
         static float native_input_get_gamepad_axis(uint32_t device_id, int axis) {
             return Input::GetGamepadAxis(device_id, static_cast<GamepadAxisCode>(axis));
         }
-        static float native_time_get_delta_time() { return script_api::getDeltaTime(GetTimeSystem()); }
+        static float native_time_get_delta_time() { return script_api::GetDeltaTime(GetTimeSystem()); }
 
         static uint64_t native_id_component_get_id(uint64_t u) { auto* c = TryGetComponent<IDComponent>(u); return c ? (uint64_t)c->id : 0; }
         DEF_STR_RET(id_get_name);
-        static const char* native_id_component_get_name(uint64_t u) { auto* c = TryGetComponent<IDComponent>(u); if (c) { _s_id_get_name = c->name; return _s_id_get_name.c_str(); } return ""; }
-        static void native_id_component_set_name(uint64_t u, const char* v) { auto* c = TryGetComponent<IDComponent>(u); if (c && v) c->setName(v); }
+        static const char* native_id_component_get_name(uint64_t u) {
+            _s_id_get_name = script_api::GetEntityName(FindQueryEntity(u));
+            return _s_id_get_name.c_str();
+        }
+        static void native_id_component_set_name(uint64_t u, const char* v) {
+            Entity entity = FindQueryEntity(u);
+            if (v) script_api::SetEntityName(entity, v);
+        }
 
         static uint64_t native_create_entity(const char* name) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Entity e = script_api::createEntity(s, name ? name : "Entity");
+            Entity e = script_api::CreateEntity(s, name ? name : "Entity");
             return e.valid() ? (uint64_t)e.uuid() : 0;
         }
         static void native_destroy_entity(uint64_t u) {
             Scene* s = GetCurrentScene(); if (!s) return;
             Entity e = s->getEntityByUUID(UUID(u));
             if (!e.valid()) { DO_ERROR("destroy_entity: {} not found", u); return; }
-            script_api::destroyEntity(e);
+            script_api::DestroyEntity(e);
         }
 
         static void native_entity_enqueue_destroy(uint64_t u) {
-            script_api::enqueueDestroy(UUID(u));
+            script_api::EnqueueDestroy(UUID(u));
         }
 
         static void native_entity_enqueue_add_component(uint64_t u, const char* type) {
             World* world = GetWorld();
             if (!world || !type) return;
-            auto it = s_EntityAddComponentFuncUmap.find(type);
-            if (it == s_EntityAddComponentFuncUmap.end()) return;
-            world->getCommandBuffer().addComponentByName(UUID(u), it->second);
+            const auto* entry = ComponentDB::self().find(type);
+            if (entry && entry->canAdd())
+                world->getCommandBuffer().addComponentByName(UUID(u), [entry](Entity e) { entry->add(e); });
         }
 
         static void native_entity_enqueue_remove_component(uint64_t u, const char* type) {
             World* world = GetWorld();
             if (!world || !type) return;
-            auto it = s_EntityRemoveComponentFuncUmap.find(type);
-            if (it == s_EntityRemoveComponentFuncUmap.end()) return;
-            world->getCommandBuffer().removeComponentByName(UUID(u), it->second);
+            const auto* entry = ComponentDB::self().find(type);
+            if (entry && entry->canAdd() && entry->remove)
+                world->getCommandBuffer().removeComponentByName(UUID(u), [entry](Entity e) { entry->remove(e); });
         }
 
         static void native_entity_enqueue_add_managed(uint64_t u, const char* type) {
@@ -605,7 +569,7 @@ namespace dodoe {
             if (y) *y = v.y;
         }
         static float native_time_get_fixed_delta_time() {
-            return script_api::getFixedDeltaTime(GetPhysicsSystem());
+            return script_api::GetFixedDeltaTime(GetPhysicsSystem());
         }
         static bool native_spriterenderercomponent_visible_get(uint64_t u) {
             auto* c = TryGetComponent<SpriteRendererComponent>(u);
@@ -1823,6 +1787,10 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_LineRendererComponent_thickness_set, void, (uint64_t e, float v), e, v) \
     X(native_LineRendererComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \
     X(native_LineRendererComponent_color_set, void, (uint64_t e, float r, float g, float b, float a), e, r, g, b, a) \
+    X(native_LuaScriptComponent_script_path_get, const char*, (uint64_t e), e) \
+    X(native_LuaScriptComponent_script_path_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_LuaScriptComponent_enabled_get, bool, (uint64_t e), e) \
+    X(native_LuaScriptComponent_enabled_set, void, (uint64_t e, bool v), e, v) \
     X(native_MeshRendererComponent_mesh_get, int, (uint64_t e), e) \
     X(native_MeshRendererComponent_mesh_set, void, (uint64_t e, int v), e, v) \
     X(native_MeshRendererComponent_section_index_get, int, (uint64_t e), e) \
@@ -1841,6 +1809,10 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     X(native_PrefabInstanceComponent_scale_set, void, (uint64_t e, float x, float y, float z), e, x, y, z) \
     X(native_PrefabInstanceComponent_overrides_get, const char*, (uint64_t e), e) \
     X(native_PrefabInstanceComponent_overrides_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_PythonScriptComponent_script_path_get, const char*, (uint64_t e), e) \
+    X(native_PythonScriptComponent_script_path_set, void, (uint64_t e, const char* v), e, v) \
+    X(native_PythonScriptComponent_enabled_get, bool, (uint64_t e), e) \
+    X(native_PythonScriptComponent_enabled_set, void, (uint64_t e, bool v), e, v) \
     X(native_RectRendererComponent_size_get, void, (uint64_t e, float* x, float* y), e, x, y) \
     X(native_RectRendererComponent_size_set, void, (uint64_t e, float x, float y), e, x, y) \
     X(native_RectRendererComponent_color_get, void, (uint64_t e, float* r, float* g, float* b, float* a), e, r, g, b, a) \
@@ -2048,14 +2020,11 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
     void ScriptGlue::Shutdown() {
         s_ScriptEngine = nullptr;
         s_hostExtensions.clear();
-        s_EntityHasComponentFuncUmap.clear();
-        s_EntityAddComponentFuncUmap.clear();
-        s_EntityRemoveComponentFuncUmap.clear();
     }
 
     void ScriptGlue::Register() { 
         if (!s_ScriptEngine) return;
-        RegisterComponents(); 
+
         RegisterNativeBindings();
 
         ScriptCallFn call = s_ScriptEngine->getCallFn();
@@ -2085,17 +2054,6 @@ X(native_AnimationDriveModeComponent_enabled_get, bool, (uint64_t e), e) \
             std::remove_if(s_hostExtensions.begin(), s_hostExtensions.end(),
                            [token](const HostExtension& extension) { return extension.token == token; }),
             s_hostExtensions.end());
-    }
-
-    void ScriptGlue::RegisterComponents() {
-        s_EntityHasComponentFuncUmap.clear();
-        s_EntityAddComponentFuncUmap.clear();
-        s_EntityRemoveComponentFuncUmap.clear();
-        s_ComponentTypeIdByName.clear();
-        s_EntityHasComponentById.clear();
-        s_EntityAddComponentById.clear();
-        s_EntityRemoveComponentById.clear();
-        RegisterNativeComponents(NativeComponents{});
     }
 
     void ScriptGlue::RegisterNativeBindings() {

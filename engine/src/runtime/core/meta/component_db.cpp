@@ -225,6 +225,14 @@ namespace dodoe {
         registerComponent<TilemapComponent>("TilemapComponent", false);
         registerComponent<TileLayerComponent>("TileLayerComponent");
 
+        registerComponent<PythonScriptComponent>("PythonScriptComponent");
+        registerComponent<DistanceJoint2DComponent>("DistanceJoint2DComponent");
+        registerComponent<FixedJoint2DComponent>("FixedJoint2DComponent");
+        registerComponent<RevoluteJoint2DComponent>("RevoluteJoint2DComponent");
+        registerComponent<SliderJoint2DComponent>("SliderJoint2DComponent");
+        registerComponent<WheelJoint2DComponent>("WheelJoint2DComponent");
+        registerComponent<FoliageRendererInstance>("FoliageRendererInstance", false);
+
         registerAlias("Rigidbody2dComponent", "Rigidbody2DComponent");
         registerAlias("BoxCollider2dComponent", "BoxCollider2DComponent");
         registerAlias("CircleCollider2dComponent", "CircleCollider2DComponent");

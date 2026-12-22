@@ -1615,6 +1615,26 @@ internal static unsafe partial class NativeCalls
         b->native_LineRendererComponent_color_set(entityId, v.r, v.g, v.b, v.a);
     }
 
+    internal static string LuaScriptComponent_ScriptPath_Get(ulong entityId)
+    {
+        return PtrToStr(b->native_LuaScriptComponent_script_path_get(entityId));
+    }
+
+    internal static void LuaScriptComponent_ScriptPath_Set(ulong entityId, string v)
+    {
+        var ptr = StrToPtr(v); try { b->native_LuaScriptComponent_script_path_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+    }
+
+    internal static bool LuaScriptComponent_Enabled_Get(ulong entityId)
+    {
+        return b->native_LuaScriptComponent_enabled_get(entityId);
+    }
+
+    internal static void LuaScriptComponent_Enabled_Set(ulong entityId, bool v)
+    {
+        b->native_LuaScriptComponent_enabled_set(entityId, v);
+    }
+
     internal static int MeshRendererComponent_Mesh_Get(ulong entityId)
     {
         return b->native_MeshRendererComponent_mesh_get(entityId);
@@ -1703,6 +1723,26 @@ internal static unsafe partial class NativeCalls
     internal static void PrefabInstanceComponent_Overrides_Set(ulong entityId, string v)
     {
         var ptr = StrToPtr(v); try { b->native_PrefabInstanceComponent_overrides_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+    }
+
+    internal static string PythonScriptComponent_ScriptPath_Get(ulong entityId)
+    {
+        return PtrToStr(b->native_PythonScriptComponent_script_path_get(entityId));
+    }
+
+    internal static void PythonScriptComponent_ScriptPath_Set(ulong entityId, string v)
+    {
+        var ptr = StrToPtr(v); try { b->native_PythonScriptComponent_script_path_set(entityId, ptr); } finally { Marshal.FreeCoTaskMem((IntPtr)ptr); }
+    }
+
+    internal static bool PythonScriptComponent_Enabled_Get(ulong entityId)
+    {
+        return b->native_PythonScriptComponent_enabled_get(entityId);
+    }
+
+    internal static void PythonScriptComponent_Enabled_Set(ulong entityId, bool v)
+    {
+        b->native_PythonScriptComponent_enabled_set(entityId, v);
     }
 
     internal static Vector2f RectRendererComponent_Size_Get(ulong entityId)

@@ -58,6 +58,9 @@ namespace dodoe {
         EditorDispatchEvent,
         GetComponentDefaults,
         GetComponentMetadata,
+        GetManagedComponentNames,
+        GetManagedComponentFields,
+        PatchManagedComponentFields,
     };
 
     using ScriptCallFn = int (*)(ScriptCommand command, void** args, void** result);

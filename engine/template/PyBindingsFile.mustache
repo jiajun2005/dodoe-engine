@@ -15,8 +15,8 @@ void RegisterGeneratedComponents(py::module_& m) {
     cls.def(py::init<>())
 {{#field_defines}}
 {{#portable}}
-        .def_property("{{field_name_py}}", &script_fields::{{class_name}}_{{field_name}}::get,
-                      &script_fields::{{class_name}}_{{field_name}}::set)
+        .def_property("{{field_name_py}}", &script_fields::{{class_name}}_{{field_name}}::Get,
+                      &script_fields::{{class_name}}_{{field_name}}::Set)
 {{/portable}}
 {{/field_defines}}
         ;

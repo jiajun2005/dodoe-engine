@@ -9,7 +9,7 @@
 #include "runtime/core/math/math.h"
 #include "runtime/core/utils/uuid.h"
 #include "runtime/function/physics/physics_system.h"
-#include "runtime/function/script/api/time_api.h"
+#include "runtime/function/script/api/script_time_bindings.h"
 #include "runtime/function/input/input.h"
 #include "runtime/function/input/input_serialization.h"
 #include "runtime/function/input/key_code.h"
@@ -389,16 +389,16 @@ void RegisterCore(py::module_& m) {
         });
     m.def("getInputManager", []() { return PyInputManagerHandle{}; });
 
-    time_module.def("getDeltaTime", [] { return script_api::getDeltaTime(GetTimeSystem()); });
-    time_module.def("getCurrentTime", [] { return script_api::getCurrentTime(GetTimeSystem()); });
-    time_module.def("getTime", [] { return script_api::getCurrentTime(GetTimeSystem()); });
-    time_module.def("getUnscaledDeltaTime", [] { return script_api::getUnscaledDeltaTime(GetTimeSystem()); });
-    time_module.def("getFps", [] { return script_api::getFps(GetTimeSystem()); });
-    time_module.def("getTimeScale", [] { return script_api::getTimeScale(GetTimeSystem()); });
-    time_module.def("setTimeScale", [](float v) { script_api::setTimeScale(GetTimeSystem(), v); });
-    time_module.def("getTargetFps", [] { return script_api::getTargetFps(GetTimeSystem()); });
-    time_module.def("setTargetFps", [](int v) { script_api::setTargetFps(GetTimeSystem(), v); });
-    time_module.def("getFixedDeltaTime", [] { return script_api::getFixedDeltaTime(dodoe::GetPhysicsSystem()); });
+    time_module.def("getDeltaTime", [] { return script_api::GetDeltaTime(GetTimeSystem()); });
+    time_module.def("getCurrentTime", [] { return script_api::GetCurrentTime(GetTimeSystem()); });
+    time_module.def("getTime", [] { return script_api::GetCurrentTime(GetTimeSystem()); });
+    time_module.def("getUnscaledDeltaTime", [] { return script_api::GetUnscaledDeltaTime(GetTimeSystem()); });
+    time_module.def("getFps", [] { return script_api::GetFps(GetTimeSystem()); });
+    time_module.def("getTimeScale", [] { return script_api::GetTimeScale(GetTimeSystem()); });
+    time_module.def("setTimeScale", [](float v) { script_api::SetTimeScale(GetTimeSystem(), v); });
+    time_module.def("getTargetFps", [] { return script_api::GetTargetFps(GetTimeSystem()); });
+    time_module.def("setTargetFps", [](int v) { script_api::SetTargetFps(GetTimeSystem(), v); });
+    time_module.def("getFixedDeltaTime", [] { return script_api::GetFixedDeltaTime(dodoe::GetPhysicsSystem()); });
 
 
     DO_PY_VEC2(Vector2f, float);

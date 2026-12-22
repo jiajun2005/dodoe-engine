@@ -2,6 +2,53 @@ namespace GreenCake;
 
 using System;
 
+internal static class NativeComponentTypes
+{
+    internal static readonly Type[] All =
+    {
+        typeof(AnimationDriveModeComponent),
+        typeof(AnimatorComponent),
+        typeof(AudioSourceComponent),
+        typeof(BoneAttachmentComponent),
+        typeof(BoxColliderComponent),
+        typeof(CameraComponent),
+        typeof(CapsuleColliderComponent),
+        typeof(CircleRendererComponent),
+        typeof(BoxCollider2DComponent),
+        typeof(CircleCollider2DComponent),
+        typeof(CapsuleCollider2DComponent),
+        typeof(EdgeCollider2DComponent),
+        typeof(PolygonCollider2DComponent),
+        typeof(DecalRendererComponent),
+        typeof(FoliageRendererInstance),
+        typeof(FoliageRendererComponent),
+        typeof(HierarchyComponent),
+        typeof(DistanceJoint2DComponent),
+        typeof(FixedJoint2DComponent),
+        typeof(RevoluteJoint2DComponent),
+        typeof(SliderJoint2DComponent),
+        typeof(WheelJoint2DComponent),
+        typeof(DirectionalLightComponent),
+        typeof(PointLightComponent),
+        typeof(SpotLightComponent),
+        typeof(LineRendererComponent),
+        typeof(LuaScriptComponent),
+        typeof(MeshRendererComponent),
+        typeof(PrefabInstanceComponent),
+        typeof(PythonScriptComponent),
+        typeof(RectRendererComponent),
+        typeof(Rigidbody2DComponent),
+        typeof(RigidbodyComponent),
+        typeof(SkyLightComponent),
+        typeof(SphereColliderComponent),
+        typeof(SpriteRendererComponent),
+        typeof(TagComponent),
+        typeof(TileLayerComponent),
+        typeof(TilemapComponent),
+        typeof(TransformComponent),
+    };
+}
+
 public sealed class AnimationDriveModeComponent : NativeComponent
 {
     static AnimationDriveModeComponent()
@@ -2142,6 +2189,38 @@ public sealed class LineRendererComponent : NativeComponent
     }
 
 }
+public sealed class LuaScriptComponent : NativeComponent
+{
+    static LuaScriptComponent()
+    {
+        NativeProxyFactory.Register<LuaScriptComponent>(e => new LuaScriptComponent { Entity = e });
+    }
+
+    public string ScriptPath
+    {
+        get
+        {
+            return NativeCalls.LuaScriptComponent_ScriptPath_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LuaScriptComponent_ScriptPath_Set(Entity.ID, value);
+        }
+    }
+
+    public bool Enabled
+    {
+        get
+        {
+            return NativeCalls.LuaScriptComponent_Enabled_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.LuaScriptComponent_Enabled_Set(Entity.ID, value);
+        }
+    }
+
+}
 public sealed class MeshRendererComponent : NativeComponent
 {
     static MeshRendererComponent()
@@ -2262,6 +2341,38 @@ public sealed class PrefabInstanceComponent : NativeComponent
         set
         {
             NativeCalls.PrefabInstanceComponent_Overrides_Set(Entity.ID, value);
+        }
+    }
+
+}
+public sealed class PythonScriptComponent : NativeComponent
+{
+    static PythonScriptComponent()
+    {
+        NativeProxyFactory.Register<PythonScriptComponent>(e => new PythonScriptComponent { Entity = e });
+    }
+
+    public string ScriptPath
+    {
+        get
+        {
+            return NativeCalls.PythonScriptComponent_ScriptPath_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PythonScriptComponent_ScriptPath_Set(Entity.ID, value);
+        }
+    }
+
+    public bool Enabled
+    {
+        get
+        {
+            return NativeCalls.PythonScriptComponent_Enabled_Get(Entity.ID);
+        }
+        set
+        {
+            NativeCalls.PythonScriptComponent_Enabled_Set(Entity.ID, value);
         }
     }
 
