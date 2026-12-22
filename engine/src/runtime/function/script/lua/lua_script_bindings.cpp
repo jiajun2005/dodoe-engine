@@ -4,6 +4,7 @@
 #include "lua_resource_bindings.h"
 #include "lua_script_object_model.h"
 
+#include "runtime/function/script/api/scene_api.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/scene.h"
 #include "runtime/function/world/world.h"
@@ -53,10 +54,7 @@ namespace dodoe {
     }
 
     bool IsLuaEntityAlive(const Entity& entity) {
-        if (!entity.valid()) return false;
-        Scene* scene = entity.getScene();
-        World* world = GetWorld();
-        return scene && world && world->containsScene(scene) && scene->registry().valid(entity.handle());
+        return script_api::isAlive(entity);
     }
 
 #if defined(DODOE_LUA_ENABLED)

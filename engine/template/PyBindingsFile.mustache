@@ -2,7 +2,7 @@
 
 #include "runtime/function/script/python/py_bindings.h"
 
-#include "runtime/function/world/components.h"
+#include "_generated/script/component_access.generated.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/script/python/py_bindings_custom.h"
 
@@ -14,12 +14,10 @@ void RegisterGeneratedComponents(py::module_& m) {
     py::class_<{{class_name}}> cls(m, "{{class_name}}");
     cls.def(py::init<>())
 {{#field_defines}}
-{{#py_bindable}}
-{{#py_property}}        .def_property("{{field_name_py}}", &{{class_name}}::{{getter_name}}, &{{class_name}}::{{setter_name}})
-{{/py_property}}
-{{^py_property}}        .def_readwrite("{{field_name_py}}", &{{class_name}}::{{field_name}})
-{{/py_property}}
-{{/py_bindable}}
+{{#portable}}
+        .def_property("{{field_name_py}}", &script_fields::{{class_name}}_{{field_name}}::get,
+                      &script_fields::{{class_name}}_{{field_name}}::set)
+{{/portable}}
 {{/field_defines}}
         ;
 

@@ -4,6 +4,7 @@
 
 #include "py_bindings.h"
 
+#include "runtime/function/script/api/scene_api.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/entity.h"
 #include "runtime/function/world/entity_requests.h"
@@ -173,10 +174,10 @@ namespace dodoe::py_bindings {
                 if (reg && self.valid()) reg->remove_func(self);
             })
             .def("destroy", [](Entity& self) {
-                if (Scene* scene = self.getScene()) scene->destroyEntity(self);
+                script_api::destroyEntity(self);
             })
             .def("enqueueDestroy", [](Entity& self) {
-                if (World* world = GetWorld()) world->getCommandBuffer().destroyEntity(self.uuid());
+                if (script_api::isAlive(self)) script_api::enqueueDestroy(self.uuid());
             })
             .def("setLinearVelocity", [](Entity& self, const Vector2f& velocity) {
                 setVelocity2d(self, velocity);

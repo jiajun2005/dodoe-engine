@@ -54,6 +54,13 @@ set(PRECOMPILE_TARGET "DodoePreCompile")
 
 # Called first time when building target 
 add_custom_target(${PRECOMPILE_TARGET} ALL
+BYPRODUCTS
+    "${ENGINE_ROOT_DIR}/src/_generated/script/component_access.generated.h"
+    "${ENGINE_ROOT_DIR}/src/_generated/script/script_glue.generated.cpp"
+    "${ENGINE_ROOT_DIR}/src/_generated/script/py_bindings_components.generated.cpp"
+    "${ENGINE_ROOT_DIR}/src/_generated/script/lua_bindings_components.generated.cpp"
+    "${ENGINE_ROOT_DIR}/src/_generated/script/NativeComponents.generated.cs"
+    "${ENGINE_ROOT_DIR}/src/_generated/script/NativeCalls.generated.cs"
 
 # COMMAND # (DEBUG: DON'T USE )
 #     this will make configure_file() is called on each compile

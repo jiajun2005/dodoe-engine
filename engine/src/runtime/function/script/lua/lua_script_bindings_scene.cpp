@@ -4,6 +4,7 @@
 
 #if defined(DODOE_LUA_ENABLED)
 
+#include "runtime/function/script/api/scene_api.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/world/scene.h"
 #include "runtime/function/world/world.h"
@@ -49,7 +50,7 @@ namespace dodoe {
             "createEntity", [this](const LuaSceneHandle& self, const std::string& name) -> sol::object {
                 Scene* scene = ResolveLuaScene(self);
                 if (!scene) return sol::make_object(sol::state_view(m_state), sol::lua_nil);
-                return wrapEntity(scene->createEntity(String(name)));
+                return wrapEntity(script_api::createEntity(scene, String(name)));
             },
             "findEntityByName", [this](const LuaSceneHandle& self, const std::string& name) -> sol::object {
                 Scene* scene = ResolveLuaScene(self);
@@ -59,13 +60,7 @@ namespace dodoe {
             "findEntityByTag", [this](const LuaSceneHandle& self, const std::string& tag) -> sol::object {
                 Scene* scene = ResolveLuaScene(self);
                 if (!scene) return sol::make_object(sol::state_view(m_state), sol::lua_nil);
-                for (Entity entity : scene->getEntities()) {
-                    if (!entity.valid() || !entity.hasComponent<TagComponent>()) continue;
-                    if (entity.getComponent<TagComponent>().tag == tag) {
-                        return wrapEntity(entity);
-                    }
-                }
-                return sol::make_object(sol::state_view(m_state), sol::lua_nil);
+                return wrapEntity(script_api::findEntityByTag(*scene, String(tag)));
             },
             "findEntitiesByTag", [this](const LuaSceneHandle& self, const std::string& tag) -> sol::table {
                 sol::state_view state = sol::state_view(m_state);

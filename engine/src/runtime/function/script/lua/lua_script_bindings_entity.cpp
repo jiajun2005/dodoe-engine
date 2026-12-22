@@ -4,6 +4,7 @@
 
 #if defined(DODOE_LUA_ENABLED)
 
+#include "runtime/function/script/api/scene_api.h"
 #include "runtime/function/world/components/id_component.h"
 #include "runtime/function/world/scene.h"
 #include <sol/sol.hpp>
@@ -26,9 +27,7 @@ namespace dodoe {
                 return getComponent(entity, type);
             },
             "destroy", [](const Entity& entity) {
-                if (!IsLuaEntityAlive(entity) || !entity.hasComponent<IDComponent>()) return false;
-                entity.getScene()->destroyEntity(entity);
-                return true;
+                return script_api::destroyEntity(entity);
             });
     }
 

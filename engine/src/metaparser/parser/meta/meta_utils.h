@@ -46,6 +46,10 @@ namespace Utils
     std::string join(std::vector<std::string> context_list, std::string separator);
 
     std::string trim(std::string& source_string, const std::string trim_chars);
+    inline std::string trim(std::string&& source, const std::string& chars)
+    {
+        return trim(source, chars);
+    }
 
     std::string loadFile(std::string path);
 

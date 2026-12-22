@@ -57,9 +57,11 @@ target_include_directories(DodoeNewDelete
 )
 target_link_libraries(${TARGET_NAME} PUBLIC DodoeNewDelete)
 
-target_sources(${TARGET_NAME} PRIVATE
-    ${ENGINE_ROOT_DIR}/src/_generated/script/py_bindings_components.generated.cpp
-)
+set(DODOE_PY_COMPONENT_BINDINGS ${ENGINE_ROOT_DIR}/src/_generated/script/py_bindings_components.generated.cpp)
+if(DODOE_CODEGEN)
+    set_source_files_properties(${DODOE_PY_COMPONENT_BINDINGS} PROPERTIES GENERATED TRUE)
+endif()
+target_sources(${TARGET_NAME} PRIVATE ${DODOE_PY_COMPONENT_BINDINGS})
 if(DODOE_LUA_ENABLED AND DODOE_CODEGEN)
     set(DODOE_LUA_COMPONENT_BINDINGS ${ENGINE_ROOT_DIR}/src/_generated/script/lua_bindings_components.generated.cpp)
     set_source_files_properties(${DODOE_LUA_COMPONENT_BINDINGS} PROPERTIES GENERATED TRUE)

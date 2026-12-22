@@ -1,0 +1,21 @@
+#pragma once
+
+#include "runtime/function/world/components.h"
+
+namespace dodoe::script_fields {
+{{#class_defines}}
+{{#field_defines}}
+{{#shared_access}}
+    struct {{class_name}}_{{field_name}} {
+        using Value = {{&field_type_cpp}};
+        static decltype(auto) get({{class_name}}& component) {
+            return {{&getter_expression}};
+        }
+        static void set({{class_name}}& component, const Value& value) {
+            {{&setter_statement}}
+        }
+    };
+{{/shared_access}}
+{{/field_defines}}
+{{/class_defines}}
+}

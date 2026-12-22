@@ -1,7 +1,7 @@
 #if defined(DODOE_LUA_ENABLED)
 
 #include "runtime/function/script/lua/lua_script_bindings.h"
-#include "runtime/function/world/components.h"
+#include "_generated/script/component_access.generated.h"
 
 namespace dodoe {
 
@@ -23,21 +23,25 @@ namespace dodoe {
 
         sol::table components = lua.create_table();
 {{#class_defines}}
+{{#has_lua_fields}}
         {
             using ComponentView = LuaScriptBindings::ComponentInstance<{{class_name}}>;
             auto component_type = lua.new_usertype<ComponentView>("{{class_name}}", sol::no_constructor);
 {{#field_defines}}
+{{#portable}}
             component_type["{{field_name}}"] = sol::property(
-                [](ComponentView& view) -> {{&field_type_cpp}} {
+                [](ComponentView& view) -> {{&lua_type}} {
                     auto* component = view.get();
-                    return component ? {{&field_type_cpp}}({{&getter_expression}}) : {{&field_type_cpp}}{};
+                    return component ? {{&lua_type}}(script_fields::{{class_name}}_{{field_name}}::get(*component)) : {{&lua_type}}{};
                 },
-                [](ComponentView& view, const {{&field_type_cpp}}& value) {
-                    if (auto* component = view.get()) { {{&setter_statement}} }
+                [](ComponentView& view, const {{&lua_type}}& value) {
+                    if (auto* component = view.get()) { script_fields::{{class_name}}_{{field_name}}::set(*component, value); }
                 });
+{{/portable}}
 {{/field_defines}}
             bindings.registerComponentType<{{class_name}}>(components, "{{class_name}}");
         }
+{{/has_lua_fields}}
 {{/class_defines}}
         sol::table dodoe_api = lua["dodoe"];
         dodoe_api.set("components", components);

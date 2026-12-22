@@ -172,67 +172,67 @@ namespace dodoe {
             "registerActionMap", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                     sol::optional<int> priority) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->registerActionMap(String(map_name), priority.value_or(0));
+                return manager && Input::RegisterActionMap(String(map_name), priority.value_or(0));
             },
             "unregisterActionMap", [](const LuaInputManagerHandle& self, const std::string& map_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->unregisterActionMap(StringView(map_name));
+                return manager && Input::UnregisterActionMap(StringView(map_name));
             },
             "setActionMapEnabled", [](const LuaInputManagerHandle& self, const std::string& map_name, bool enabled) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->setActionMapEnabled(StringView(map_name), enabled);
+                return manager && Input::SetActionMapEnabled(StringView(map_name), enabled);
             },
             "setActionMapConsume", [](const LuaInputManagerHandle& self, const std::string& map_name, bool consume) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->setActionMapConsume(StringView(map_name), consume);
+                return manager && Input::SetActionMapConsume(StringView(map_name), consume);
             },
             "pushInputContext", [](const LuaInputManagerHandle& self, const std::string& map_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->pushInputContext(StringView(map_name));
+                return manager && Input::PushInputContext(StringView(map_name));
             },
             "popInputContext", [](const LuaInputManagerHandle& self, const std::string& map_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->popInputContext(StringView(map_name));
+                return manager && Input::PopInputContext(StringView(map_name));
             },
             "registerAction", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                  const std::string& action_name, InputActionValueType value_type) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->registerAction(StringView(map_name), String(action_name), value_type);
+                return manager && Input::RegisterAction(StringView(map_name), String(action_name), value_type);
             },
             "bindKey", [](const LuaInputManagerHandle& self, const std::string& map_name,
                           const std::string& action_name, KeyCode key, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindKey(StringView(map_name), StringView(action_name), key,
+                return manager && Input::BindKey(StringView(map_name), StringView(action_name), key,
                                                    scale.value_or(1.0f));
             },
             "bindKey2D", [](const LuaInputManagerHandle& self, const std::string& map_name,
                             const std::string& action_name, KeyCode key, const Vector2f& scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindKey2D(StringView(map_name), StringView(action_name), key, scale);
+                return manager && Input::BindKey2D(StringView(map_name), StringView(action_name), key, scale);
             },
             "bindMouseButton", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                   const std::string& action_name, MouseCode button, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindMouseButton(StringView(map_name), StringView(action_name), button,
+                return manager && Input::BindMouseButton(StringView(map_name), StringView(action_name), button,
                                                           scale.value_or(1.0f));
             },
             "bindMouseDelta", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                  const std::string& action_name, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindMouseDelta(StringView(map_name), StringView(action_name),
+                return manager && Input::BindMouseDelta(StringView(map_name), StringView(action_name),
                                                           scale.value_or(1.0f));
             },
             "bindMouseWheel", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                  const std::string& action_name, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindMouseWheel(StringView(map_name), StringView(action_name),
+                return manager && Input::BindMouseWheel(StringView(map_name), StringView(action_name),
                                                           scale.value_or(1.0f));
             },
             "bindGamepadButton", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                     const std::string& action_name, GamepadButtonCode button,
                                     sol::optional<InputDeviceId> device_id, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindGamepadButton(StringView(map_name), StringView(action_name), button,
+                return manager && Input::BindGamepadButton(StringView(map_name), StringView(action_name), button,
                                                              device_id.value_or(kInvalidInputDeviceId),
                                                              scale.value_or(1.0f));
             },
@@ -240,7 +240,7 @@ namespace dodoe {
                                   const std::string& action_name, GamepadAxisCode axis,
                                   sol::optional<InputDeviceId> device_id, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindGamepadAxis(StringView(map_name), StringView(action_name), axis,
+                return manager && Input::BindGamepadAxis(StringView(map_name), StringView(action_name), axis,
                                                            device_id.value_or(kInvalidInputDeviceId),
                                                            scale.value_or(1.0f));
             },
@@ -248,7 +248,7 @@ namespace dodoe {
                                    const std::string& action_name, GamepadAxisCode stick_axis,
                                    sol::optional<InputDeviceId> device_id, sol::optional<float> scale) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->bindGamepadStick(StringView(map_name), StringView(action_name),
+                return manager && Input::BindGamepadStick(StringView(map_name), StringView(action_name),
                                                             stick_axis, device_id.value_or(kInvalidInputDeviceId),
                                                             scale.value_or(1.0f));
             },
@@ -256,21 +256,21 @@ namespace dodoe {
                                         const std::string& action_name, InputInteraction interaction,
                                         sol::optional<float> hold_seconds) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->setBindingInteraction(StringView(map_name), StringView(action_name),
+                return manager && Input::SetBindingInteraction(StringView(map_name), StringView(action_name),
                                                                  interaction, hold_seconds.value_or(0.5f));
             },
             "setBindingTapParams", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                       const std::string& action_name, size_t binding_index, int tap_count,
                                       float tap_window_seconds) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->setBindingTapParams(StringView(map_name), StringView(action_name),
+                return manager && Input::SetBindingTapParams(StringView(map_name), StringView(action_name),
                                                                binding_index, tap_count, tap_window_seconds);
             },
             "setBindingRepeatParams", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                          const std::string& action_name, size_t binding_index, float repeat_delay,
                                          float repeat_rate) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->setBindingRepeatParams(StringView(map_name), StringView(action_name),
+                return manager && Input::SetBindingRepeatParams(StringView(map_name), StringView(action_name),
                                                                   binding_index, repeat_delay, repeat_rate);
             },
             "setBindingProcessor", [](const LuaInputManagerHandle& self, const std::string& map_name,
@@ -281,119 +281,119 @@ namespace dodoe {
                 processor.type = type;
                 processor.a = a.value_or(0.0f);
                 processor.b = b.value_or(1.0f);
-                return manager && manager->setBindingProcessor(StringView(map_name), StringView(action_name),
+                return manager && Input::SetBindingProcessor(StringView(map_name), StringView(action_name),
                                                                binding_index, processor);
             },
             "loadActionAsset", [](const LuaInputManagerHandle& self, const std::string& absolute_path) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->loadActionAsset(String(absolute_path));
+                return manager && Input::LoadActionAsset(String(absolute_path));
             },
             "findActionId", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->findActionId(StringView(map_name), StringView(action_name))
+                return manager ? Input::FindActionId(StringView(map_name), StringView(action_name))
                                : kInvalidInputActionId;
             },
             "findActionIdQualified", [](const LuaInputManagerHandle& self, const std::string& qualified_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->findActionId(StringView(qualified_name)) : kInvalidInputActionId;
+                return manager ? Input::FindActionId(StringView(qualified_name)) : kInvalidInputActionId;
             },
             "isActionDown", [](const LuaInputManagerHandle& self, const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isActionDown(StringView(action_name));
+                return manager && Input::IsActionDown(StringView(action_name));
             },
             "wasActionPressed", [](const LuaInputManagerHandle& self, const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->wasActionPressed(StringView(action_name));
+                return manager && Input::WasActionPressed(StringView(action_name));
             },
             "wasActionReleased", [](const LuaInputManagerHandle& self, const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->wasActionReleased(StringView(action_name));
+                return manager && Input::WasActionReleased(StringView(action_name));
             },
             "getActionAxis", [](const LuaInputManagerHandle& self, const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getActionAxis(StringView(action_name)) : 0.0f;
+                return manager ? Input::GetActionAxis(StringView(action_name)) : 0.0f;
             },
             "getActionVector2", [](const LuaInputManagerHandle& self, const std::string& action_name) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getActionVector2(StringView(action_name)) : Vector2f(0.0f);
+                return manager ? Input::GetActionVector2(StringView(action_name)) : Vector2f(0.0f);
             },
             "isActionDownById", [](const LuaInputManagerHandle& self, InputActionId action_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isActionDown(action_id);
+                return manager && Input::IsActionDown(action_id);
             },
             "wasActionPressedById", [](const LuaInputManagerHandle& self, InputActionId action_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->wasActionPressed(action_id);
+                return manager && Input::WasActionPressed(action_id);
             },
             "wasActionReleasedById", [](const LuaInputManagerHandle& self, InputActionId action_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->wasActionReleased(action_id);
+                return manager && Input::WasActionReleased(action_id);
             },
             "getActionAxisById", [](const LuaInputManagerHandle& self, InputActionId action_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getActionAxis(action_id) : 0.0f;
+                return manager ? Input::GetActionAxis(action_id) : 0.0f;
             },
             "getActionVector2ById", [](const LuaInputManagerHandle& self, InputActionId action_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getActionVector2(action_id) : Vector2f(0.0f);
+                return manager ? Input::GetActionVector2(action_id) : Vector2f(0.0f);
             },
             "getMousePosition", [](const LuaInputManagerHandle& self) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getMousePosition() : Vector2f(0.0f);
+                return manager ? Input::GetMousePosition() : Vector2f(0.0f);
             },
             "getMouseDelta", [](const LuaInputManagerHandle& self) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getMouseDelta() : Vector2f(0.0f);
+                return manager ? Input::GetMouseDelta() : Vector2f(0.0f);
             },
             "getMouseWheel", [](const LuaInputManagerHandle& self) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getMouseWheel() : Vector2f(0.0f);
+                return manager ? Input::GetMouseWheel() : Vector2f(0.0f);
             },
             "isGamepadConnected", [](const LuaInputManagerHandle& self, InputDeviceId device_id) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isGamepadConnected(device_id);
+                return manager && Input::IsGamepadConnected(device_id);
             },
             "isGamepadButtonDown", [](const LuaInputManagerHandle& self, InputDeviceId device_id,
                                       GamepadButtonCode button) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isGamepadButtonDown(device_id, button);
+                return manager && Input::IsGamepadButtonDown(device_id, button);
             },
             "isGamepadButtonPressed", [](const LuaInputManagerHandle& self, InputDeviceId device_id,
                                          GamepadButtonCode button) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isGamepadButtonPressed(device_id, button);
+                return manager && Input::IsGamepadButtonPressed(device_id, button);
             },
             "isGamepadButtonReleased", [](const LuaInputManagerHandle& self, InputDeviceId device_id,
                                           GamepadButtonCode button) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isGamepadButtonReleased(device_id, button);
+                return manager && Input::IsGamepadButtonReleased(device_id, button);
             },
             "getGamepadAxis", [](const LuaInputManagerHandle& self, InputDeviceId device_id, GamepadAxisCode axis) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager ? manager->getGamepadAxis(device_id, axis) : 0.0f;
+                return manager ? Input::GetGamepadAxis(device_id, axis) : 0.0f;
             },
             "beginRebindSession", [](const LuaInputManagerHandle& self, const std::string& map_name,
                                      const std::string& action_name, size_t binding_index) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->beginRebindSession(StringView(map_name), StringView(action_name),
+                return manager && Input::BeginRebindSession(StringView(map_name), StringView(action_name),
                                                               binding_index);
             },
             "cancelRebindSession", [](const LuaInputManagerHandle& self) {
-                if (InputManager* manager = ResolveLuaInputManager(self)) manager->cancelRebindSession();
+                if (ResolveLuaInputManager(self)) Input::CancelRebindSession();
             },
             "isRebindSessionActive", [](const LuaInputManagerHandle& self) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->isRebindSessionActive();
+                return manager && Input::IsRebindSessionActive();
             },
             "loadConfigOverrides", [](const LuaInputManagerHandle& self, const std::string& project_path,
                                       const std::string& user_path) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->loadConfigOverrides(FsPath(project_path), FsPath(user_path));
+                return manager && Input::LoadConfigOverrides(FsPath(project_path), FsPath(user_path));
             },
             "saveUserConfigOverrides", [](const LuaInputManagerHandle& self, const std::string& user_path) {
                 InputManager* manager = ResolveLuaInputManager(self);
-                return manager && manager->saveUserConfigOverrides(FsPath(user_path));
+                return manager && Input::SaveUserConfigOverrides(FsPath(user_path));
             },
             "subscribe", [this](const LuaInputManagerHandle& self, const std::string& action_name,
                                 InputActionPhase phase, sol::protected_function callback) -> UInt64 {

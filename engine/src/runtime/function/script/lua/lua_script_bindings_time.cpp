@@ -5,7 +5,7 @@
 #if defined(DODOE_LUA_ENABLED)
 
 #include "runtime/core/context/system_context.h"
-#include "runtime/function/time/time_system.h"
+#include "runtime/function/script/api/time_api.h"
 #include <sol/sol.hpp>
 
 namespace dodoe {
@@ -21,34 +21,28 @@ namespace dodoe {
                 return ResolveLuaTimeSystem(self) != nullptr;
             },
             "getDeltaTime", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getDeltaTime() : 0.0f;
+                return script_api::getDeltaTime(ResolveLuaTimeSystem(self));
             },
             "getUnscaledDeltaTime", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getUnscaledDeltaTime() : 0.0f;
+                return script_api::getUnscaledDeltaTime(ResolveLuaTimeSystem(self));
             },
             "getCurrentTime", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getCurrentTime() : 0.0f;
+                return script_api::getCurrentTime(ResolveLuaTimeSystem(self));
             },
             "getTimeScale", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getTimeScale() : 1.0f;
+                return script_api::getTimeScale(ResolveLuaTimeSystem(self));
             },
             "setTimeScale", [](const LuaTimeSystemHandle& self, float scale) {
-                if (TimeSystem* time = ResolveLuaTimeSystem(self)) time->setTimeScale(scale);
+                script_api::setTimeScale(ResolveLuaTimeSystem(self), scale);
             },
             "getTargetFps", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getTargetFps() : -1;
+                return script_api::getTargetFps(ResolveLuaTimeSystem(self));
             },
             "setTargetFps", [](const LuaTimeSystemHandle& self, int fps) {
-                if (TimeSystem* time = ResolveLuaTimeSystem(self)) time->setTargetFps(fps);
+                script_api::setTargetFps(ResolveLuaTimeSystem(self), fps);
             },
             "getFps", [](const LuaTimeSystemHandle& self) {
-                TimeSystem* time = ResolveLuaTimeSystem(self);
-                return time ? time->getFps() : 0;
+                return script_api::getFps(ResolveLuaTimeSystem(self));
             },
             "getSteadyTimeMs", []() {
                 return TimeSystem::GetSteadyTimeMs();

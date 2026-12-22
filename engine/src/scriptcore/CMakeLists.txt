@@ -26,6 +26,12 @@ include_external_msproject(GreenCake ${CS_PROJECT_FILE}
 )
 set_target_properties(GreenCake PROPERTIES FOLDER "ScriptCore")
 
+if(DODOE_CODEGEN)
+    list(APPEND CS_SOURCES
+        ${ENGINE_ROOT_DIR}/src/_generated/script/NativeComponents.generated.cs
+        ${ENGINE_ROOT_DIR}/src/_generated/script/NativeCalls.generated.cs)
+endif()
+
 add_custom_command(
     OUTPUT ${CS_OUTPUT_DLL}
     DEPENDS ${CS_SOURCES} ${CS_PROJECT_FILE}

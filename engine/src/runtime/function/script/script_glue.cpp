@@ -8,15 +8,16 @@
 #include <utility>
 #include <vector>
 
+#include "runtime/function/script/api/scene_api.h"
 #include "runtime/core/application.h"
 #include "runtime/core/context/system_context.h"
 #include "runtime/function/input/input.h"
 #include "runtime/function/input/input_serialization.h"
 #include "runtime/function/script/script_engine.h"
 #include "runtime/function/script/script_system.h"
-#include "runtime/function/time/time_system.h"
+#include "runtime/function/script/api/time_api.h"
 #include "runtime/function/physics/physics_system.h"
-#include "runtime/function/world/components.h"
+#include "_generated/script/component_access.generated.h"
 #include "runtime/function/world/world.h"
 #include "runtime/function/world/scene.h"
 #include "runtime/function/world/entity.h"
@@ -502,7 +503,7 @@ namespace dodoe {
         static float native_input_get_gamepad_axis(uint32_t device_id, int axis) {
             return Input::GetGamepadAxis(device_id, static_cast<GamepadAxisCode>(axis));
         }
-        static float native_time_get_delta_time() { auto* ts = GetTimeSystem(); return ts ? ts->getDeltaTime() : 0.0f; }
+        static float native_time_get_delta_time() { return script_api::getDeltaTime(GetTimeSystem()); }
 
         static uint64_t native_id_component_get_id(uint64_t u) { auto* c = TryGetComponent<IDComponent>(u); return c ? (uint64_t)c->id : 0; }
         DEF_STR_RET(id_get_name);
@@ -511,21 +512,18 @@ namespace dodoe {
 
         static uint64_t native_create_entity(const char* name) {
             Scene* s = GetCurrentScene(); if (!s) return 0;
-            Entity e = s->createEntity(name ? name : "Entity");
+            Entity e = script_api::createEntity(s, name ? name : "Entity");
             return e.valid() ? (uint64_t)e.uuid() : 0;
         }
         static void native_destroy_entity(uint64_t u) {
             Scene* s = GetCurrentScene(); if (!s) return;
             Entity e = s->getEntityByUUID(UUID(u));
             if (!e.valid()) { DO_ERROR("destroy_entity: {} not found", u); return; }
-            s->destroyEntity(e);
-            if (GetScriptSystem()) if (auto* r = GetScriptSystem()->getScriptRuntime()) r->removeEntityFromManagedWorld(u);
+            script_api::destroyEntity(e);
         }
 
         static void native_entity_enqueue_destroy(uint64_t u) {
-            World* world = GetWorld();
-            if (!world) return;
-            world->getCommandBuffer().destroyEntity(UUID(u));
+            script_api::enqueueDestroy(UUID(u));
         }
 
         static void native_entity_enqueue_add_component(uint64_t u, const char* type) {
@@ -607,8 +605,7 @@ namespace dodoe {
             if (y) *y = v.y;
         }
         static float native_time_get_fixed_delta_time() {
-            PhysicsSystem* physics_system = GetPhysicsSystem();
-            return physics_system ? physics_system->getFixedDt() : 1.0f / 60.0f;
+            return script_api::getFixedDeltaTime(GetPhysicsSystem());
         }
         static bool native_spriterenderercomponent_visible_get(uint64_t u) {
             auto* c = TryGetComponent<SpriteRendererComponent>(u);

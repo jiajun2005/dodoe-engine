@@ -9,7 +9,7 @@
 #include "runtime/core/math/math.h"
 #include "runtime/core/utils/uuid.h"
 #include "runtime/function/physics/physics_system.h"
-#include "runtime/function/time/time_system.h"
+#include "runtime/function/script/api/time_api.h"
 #include "runtime/function/input/input.h"
 #include "runtime/function/input/input_serialization.h"
 #include "runtime/function/input/key_code.h"
@@ -161,17 +161,6 @@ namespace {
             return #T "(" + std::to_string(v.x) + ", " + std::to_string(v.y) + ", " \
                 + std::to_string(v.z) + ", " + std::to_string(v.w) + ")"; \
         })
-
-#define DO_PY_TIME_GET(NAME, RET, METHOD, DEF) \
-    time_module.def(#NAME, []() -> RET { \
-        auto* ts = GetTimeSystem(); \
-        return ts ? ts->METHOD() : DEF; \
-    })
-#define DO_PY_TIME_SET(NAME, TYPE, METHOD) \
-    time_module.def(#NAME, [](TYPE v) { \
-        auto* ts = GetTimeSystem(); \
-        if (ts) ts->METHOD(v); \
-    })
 
 }
 
@@ -400,29 +389,17 @@ void RegisterCore(py::module_& m) {
         });
     m.def("getInputManager", []() { return PyInputManagerHandle{}; });
 
-    DO_PY_TIME_GET(getDeltaTime, Float, getDeltaTime, 0.0f);
-    DO_PY_TIME_GET(getCurrentTime, Float, getCurrentTime, 0.0f);
-    DO_PY_TIME_GET(getUnscaledDeltaTime, Float, getUnscaledDeltaTime, 0.0f);
-    DO_PY_TIME_GET(getFps, Int, getFps, 0);
-    DO_PY_TIME_GET(getTimeScale, Float, getTimeScale, 1.0f);
-    DO_PY_TIME_SET(setTimeScale, Float, setTimeScale);
-    DO_PY_TIME_GET(getTargetFps, Int, getTargetFps, -1);
-    DO_PY_TIME_SET(setTargetFps, Int, setTargetFps);
-    time_module.def("getFixedDeltaTime", []() -> Float {
-        auto* physics = dodoe::GetPhysicsSystem();
-        return physics ? physics->getFixedDt() : 1.0f / 60.0f;
-    });
-    time_module.def("getTime", []() -> Float {
-        auto* ts = GetTimeSystem();
-        return ts ? ts->getCurrentTime() : 0.0f;
-    });
-    time_module.def("getTimeScale", []() -> Float {
-        auto* ts = GetTimeSystem();
-        return ts ? ts->getTimeScale() : 1.0f;
-    });
+    time_module.def("getDeltaTime", [] { return script_api::getDeltaTime(GetTimeSystem()); });
+    time_module.def("getCurrentTime", [] { return script_api::getCurrentTime(GetTimeSystem()); });
+    time_module.def("getTime", [] { return script_api::getCurrentTime(GetTimeSystem()); });
+    time_module.def("getUnscaledDeltaTime", [] { return script_api::getUnscaledDeltaTime(GetTimeSystem()); });
+    time_module.def("getFps", [] { return script_api::getFps(GetTimeSystem()); });
+    time_module.def("getTimeScale", [] { return script_api::getTimeScale(GetTimeSystem()); });
+    time_module.def("setTimeScale", [](float v) { script_api::setTimeScale(GetTimeSystem(), v); });
+    time_module.def("getTargetFps", [] { return script_api::getTargetFps(GetTimeSystem()); });
+    time_module.def("setTargetFps", [](int v) { script_api::setTargetFps(GetTimeSystem(), v); });
+    time_module.def("getFixedDeltaTime", [] { return script_api::getFixedDeltaTime(dodoe::GetPhysicsSystem()); });
 
-#undef DO_PY_TIME_GET
-#undef DO_PY_TIME_SET
 
     DO_PY_VEC2(Vector2f, float);
     DO_PY_VEC2(Vector2i, int);

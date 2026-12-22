@@ -51,6 +51,9 @@ if(DODOE_CODEGEN)
 
 	add_dependencies(DodoeRuntime "${CODEGEN_TARGET}")
 	add_dependencies("${CODEGEN_TARGET}" "DodoeParser")
+    if(TARGET GreenCakeBuild)
+        add_dependencies(GreenCakeBuild "${CODEGEN_TARGET}")
+    endif()
 endif()
 
 if(TARGET GreenCakeBuild)
